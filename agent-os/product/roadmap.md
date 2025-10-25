@@ -2,7 +2,7 @@
 
 1. [x] **Authentication & User Management** — Implement email-based authentication using NextAuth.js with credentials provider, create user profile schema in MongoDB, build protected routes middleware, and design basic profile page where users can view their account info and avatar. `M`
 
-2. [ ] **Content Submission System** — Build end-to-end submission flow with form validation (React Hook Form + Zod), file upload handling for PPT/PDF files, external link storage, MongoDB schema for content metadata (title, description, type, tags, date, author), and success confirmation page. `L`
+2. [x] **Content Submission System** — Build end-to-end submission flow with form validation (React Hook Form + Zod), file upload handling for PPT/PDF files, external link storage, MongoDB schema for content metadata (title, description, type, tags, date, author), and success confirmation page. `L`
 
 3. [ ] **Dashboard Landing Page** — Design and implement main dashboard with three sections: service description with CTA to submit, grid of 6-8 latest submitted content items with links to detail pages, and popular content section ranked by views/likes/downloads with link to explore page. `M`
 
@@ -31,3 +31,4 @@
 > - Final items focus on optimization, analytics, and production readiness
 > - Total estimated effort: approximately 3-4 months with 1-2 developers
 > - **Feature #1 (Authentication & User Management) completed on October 25, 2025**
+> - **Feature #2 (Content Submission System) completed on October 25, 2025**

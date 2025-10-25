@@ -1,0 +1,174 @@
+/**
+ * Content model with Mongoose schema for MongoDB
+ * Handles content submissions including presentations, PDFs, and external links
+ */
+
+import mongoose, { Schema, Document } from 'mongoose';
+
+/**
+ * Content document interface extending Mongoose Document
+ * Represents submitted content in the knowledge platform
+ */
+export interface IContent extends Document {
+  title: string;
+  description: string;
+  type: 'presentation' | 'pdf' | 'link';
+  tags: string[];
+  submittedAt: Date;
+  author: mongoose.Types.ObjectId;
+  fileUrl?: string;
+  externalUrl?: string;
+  fileName?: string;
+  fileSize?: number;
+  viewCount: number;
+  likeCount: number;
+  likedBy: mongoose.Types.ObjectId[];
+  downloadCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * Mongoose schema for Content model
+ * Enforces data validation, uniqueness constraints, and indexes
+ */
+const ContentSchema = new Schema<IContent>(
+  {
+    title: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    type: {
+      type: String,
+      enum: ['presentation', 'pdf', 'link'],
+      required: [true, 'Content type is required'],
+    },
+    tags: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: function (tags: string[]) {
+          return tags.every((tag) => tag.trim().length > 0);
+        },
+        message: 'All tags must be non-empty strings',
+      },
+    },
+    submittedAt: {
+      type: Date,
+      required: [true, 'Submission date is required'],
+      default: Date.now,
+    },
+    author: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Author is required'],
+    },
+    fileUrl: {
+      type: String,
+      trim: true,
+    },
+    externalUrl: {
+      type: String,
+      trim: true,
+    },
+    fileName: {
+      type: String,
+      trim: true,
+    },
+    fileSize: {
+      type: Number,
+      min: [0, 'File size cannot be negative'],
+    },
+    viewCount: {
+      type: Number,
+      default: 0,
+      min: [0, 'View count cannot be negative'],
+    },
+    likeCount: {
+      type: Number,
+      default: 0,
+      min: [0, 'Like count cannot be negative'],
+    },
+    likedBy: {
+      type: [Schema.Types.ObjectId],
+      ref: 'User',
+      default: [],
+    },
+    downloadCount: {
+      type: Number,
+      default: 0,
+      min: [0, 'Download count cannot be negative'],
+    },
+  },
+  {
+    timestamps: true, // Automatically adds createdAt and updatedAt
+  }
+);
+
+/**
+ * Custom validation to ensure at least one of fileUrl or externalUrl is present
+ */
+ContentSchema.pre('validate', function (next) {
+  if (!this.fileUrl && !this.externalUrl) {
+    this.invalidate(
+      'fileUrl',
+      'At least one of fileUrl or externalUrl must be present'
+    );
+    this.invalidate(
+      'externalUrl',
+      'At least one of fileUrl or externalUrl must be present'
+    );
+  }
+
+  // If type is 'link', externalUrl must be present
+  if (this.type === 'link' && !this.externalUrl) {
+    this.invalidate('externalUrl', 'External URL is required for link type');
+  }
+
+  // If type is 'presentation' or 'pdf', fileUrl must be present
+  if (
+    (this.type === 'presentation' || this.type === 'pdf') &&
+    !this.fileUrl
+  ) {
+    this.invalidate('fileUrl', 'File URL is required for file-based content');
+  }
+
+  next();
+});
+
+/**
+ * Pre-save middleware to set title to fileName if title is empty
+ */
+ContentSchema.pre('save', function (next) {
+  if (!this.title && this.fileName) {
+    this.title = this.fileName;
+  }
+  next();
+});
+
+/**
+ * Indexes for performance optimization
+ * - Text index on title for search functionality
+ * - Index on tags for filtering
+ * - Index on author for user profile queries
+ * - Index on submittedAt for sorting by date
+ * - Text index on description for full-text search
+ */
+ContentSchema.index({ title: 'text' });
+ContentSchema.index({ description: 'text' });
+ContentSchema.index({ tags: 1 });
+ContentSchema.index({ author: 1 });
+ContentSchema.index({ submittedAt: -1 });
+
+/**
+ * Export Content model
+ * Uses existing model if already compiled (for hot reloading in development)
+ */
+export default mongoose.models.Content ||
+  mongoose.model<IContent>('Content', ContentSchema);
