@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { ProfileDisplay } from '@/components/profile/ProfileDisplay';
 import { connectDB } from '@/lib/db/mongodb';
-import User from '@/models/User';
+import User from '@/lib/models/User';
 
 /**
  * Profile page component

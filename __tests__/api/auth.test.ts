@@ -4,7 +4,7 @@
  */
 
 import { connectDB } from '@/lib/db/mongodb';
-import User from '@/models/User';
+import User from '@/lib/models/User';
 import { generateAvatarInitial } from '@/lib/auth/avatar';
 import mongoose from 'mongoose';
 

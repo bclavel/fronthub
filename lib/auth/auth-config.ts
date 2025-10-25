@@ -6,7 +6,7 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { connectDB } from '@/lib/db/mongodb';
-import User from '@/models/User';
+import User from '@/lib/models/User';
 import { SignUpSchema, SignInSchema } from '@/lib/validations/auth';
 import { generateAvatarInitial } from '@/lib/auth/avatar';
 import { z } from 'zod';

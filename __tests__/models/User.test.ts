@@ -5,7 +5,7 @@
 
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import User, { IUser } from '@/models/User';
+import User, { IUser } from '@/lib/models/User';
 import bcrypt from 'bcrypt';
 
 let mongoServer: MongoMemoryServer;
