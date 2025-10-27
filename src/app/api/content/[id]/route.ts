@@ -72,8 +72,12 @@ export async function GET(
             email: content.author.email,
           },
           fileName: content.fileName,
+          fileSize: content.fileSize,
           fileUrl: content.fileUrl,
           externalUrl: content.externalUrl,
+          viewCount: content.viewCount || 0,
+          likeCount: content.likeCount || 0,
+          downloadCount: content.downloadCount || 0,
         },
       },
       { status: 200 }
