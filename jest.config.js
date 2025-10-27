@@ -12,12 +12,27 @@ const customJestConfig = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  testEnvironmentOptions: {
+    customExportConditions: ['node', 'node-addons'],
+  },
   testMatch: [
     '**/__tests__/**/*.[jt]s?(x)',
     '**/?(*.)+(spec|test).[jt]s?(x)'
   ],
   transformIgnorePatterns: [
-    '/node_modules/(?!(bson|mongodb|mongodb-memory-server|@mongodb-js|ip-address|socks)/).*/',
+    '/node_modules/(?!(' +
+      'bson|' +
+      'mongodb|' +
+      'mongodb-memory-server|' +
+      '@mongodb-js|' +
+      'ip-address|' +
+      'socks|' +
+      'tr46|' +
+      'webidl-conversions|' +
+      'whatwg-url|' +
+      'punycode|' +
+      'sparse-bitfield' +
+    ')/).*/',
   ],
   testPathIgnorePatterns: [
     '/node_modules/',

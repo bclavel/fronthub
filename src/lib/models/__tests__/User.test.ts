@@ -1,6 +1,7 @@
 /**
  * User model tests
  * Tests core functionality of User model including creation, validation, password hashing, and avatar generation
+ * @jest-environment node
  */
 
 import mongoose from 'mongoose';

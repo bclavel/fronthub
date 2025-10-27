@@ -1,6 +1,7 @@
 /**
  * Tests for NextAuth authorize function
  * Covers sign up and sign in flows with validation
+ * @jest-environment node
  */
 
 import { connectDB } from '@/lib/db/mongodb';
