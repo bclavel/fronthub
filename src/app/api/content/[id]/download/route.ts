@@ -125,7 +125,11 @@ export async function POST(
     const mimeType = getMimeType(content.fileName);
 
     // Serve file with proper headers
-    return new NextResponse(fileBuffer, {
+    // Convert Buffer to Uint8Array for Blob compatibility
+    const uint8Array = new Uint8Array(fileBuffer);
+    const blob = new Blob([uint8Array], { type: mimeType });
+
+    return new NextResponse(blob, {
       status: 200,
       headers: {
         'Content-Disposition': `attachment; filename="${content.fileName}"`,
