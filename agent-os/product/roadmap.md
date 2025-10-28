@@ -8,7 +8,7 @@
 
 4. [x] **Content Detail Page** — Create comprehensive detail view with full metadata display, embedded PPT/PDF viewer (using iframe or React libraries), download button, view counter, and author information with link to their profile. `L`
 
-5. [ ] **Explore & Discovery System** — Build searchable grid view of all content with text search across title/description/tags, multi-select filters for content type and tags, sorting options (date, popularity, title), and "load more" pagination fetching 20 items at a time. `L`
+5. [x] **Explore & Discovery System** — Build searchable grid view of all content with text search across title/description/tags, multi-select filters for content type and tags, sorting options (date, popularity, title), and "load more" pagination fetching 20 items at a time. `L`
 
 6. [ ] **User Profiles & Content Management** — Enhance profile pages to display user's full submission history in grid format, add edit/delete functionality for owned content with confirmation modals, implement content edit form pre-populated with existing data, and create author profile view for other users. `M`
 
@@ -34,3 +34,4 @@
 > - **Feature #2 (Content Submission System) completed on October 25, 2025**
 > - **Feature #3 (Dashboard Landing Page) completed on October 26, 2025**
 > - **Feature #4 (Content Detail Page) completed on October 27, 2025**
+> - **Feature #5 (Explore & Discovery System) completed on October 28, 2025**
