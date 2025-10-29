@@ -2,6 +2,7 @@
  * ContentCard Component
  * Reusable card for displaying content items in grids
  * Shows content metadata with proper truncation and links to detail page
+ * Author name links to profile page
  */
 
 import Link from 'next/link';
@@ -84,11 +85,11 @@ export default function ContentCard({ content }: ContentCardProps) {
   const authorInitials = getAuthorInitials(author.firstName, author.lastName);
 
   return (
-    <Link
-      href={`/content/${content._id}`}
-      className="block h-full transition-all duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
-    >
-      <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-200">
+    <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-200">
+      <Link
+        href={`/content/${content._id}`}
+        className="block transition-all duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
+      >
         <CardHeader className="space-y-3 sm:space-y-4">
           <div className="flex items-start gap-3 sm:gap-4">
             <div className="flex-shrink-0 mt-1">
@@ -108,64 +109,67 @@ export default function ContentCard({ content }: ContentCardProps) {
             </CardDescription>
           )}
         </CardHeader>
+      </Link>
 
-        <CardContent className="flex-1 flex flex-col justify-end space-y-3 sm:space-y-4">
-          {/* Author Info */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Avatar className="h-8 w-8 sm:h-9 sm:w-9">
-              <AvatarFallback className="text-xs sm:text-sm">
-                {authorInitials}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate
-                           sm:text-base">
-                {authorName}
-              </p>
-              <p className="text-xs text-muted-foreground
-                           sm:text-sm">
-                {formatDate(content.submittedAt)}
-              </p>
-            </div>
+      <CardContent className="flex-1 flex flex-col justify-end space-y-3 sm:space-y-4">
+        {/* Author Info */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Avatar className="h-8 w-8 sm:h-9 sm:w-9">
+            <AvatarFallback className="text-xs sm:text-sm">
+              {authorInitials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <Link
+              href={`/profile/${author.id}`}
+              className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded truncate block sm:text-base"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {authorName}
+            </Link>
+            <p className="text-xs text-muted-foreground
+                         sm:text-sm">
+              {formatDate(content.submittedAt)}
+            </p>
           </div>
+        </div>
 
-          {/* Engagement Metrics */}
-          <div className="flex items-center gap-4 text-sm text-muted-foreground
-                         sm:gap-6 sm:text-base">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <Eye className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="font-medium">{content.viewCount}</span>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <Heart className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="font-medium">{content.likeCount}</span>
-            </div>
+        {/* Engagement Metrics */}
+        <div className="flex items-center gap-4 text-sm text-muted-foreground
+                       sm:gap-6 sm:text-base">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Eye className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            <span className="font-medium">{content.viewCount}</span>
           </div>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Heart className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            <span className="font-medium">{content.likeCount}</span>
+          </div>
+        </div>
 
-          {/* Tags */}
-          {content.tags && content.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {content.tags.slice(0, 3).map((tag) => (
-                <Badge
-                  key={tag}
-                  variant="secondary"
-                  className="text-xs sm:text-sm"
-                >
-                  {tag}
-                </Badge>
-              ))}
-              {content.tags.length > 3 && (
-                <Badge
-                  variant="outline"
-                  className="text-xs sm:text-sm"
-                >
-                  +{content.tags.length - 3} more
-                </Badge>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </Link>
+        {/* Tags */}
+        {content.tags && content.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {content.tags.slice(0, 3).map((tag) => (
+              <Badge
+                key={tag}
+                variant="secondary"
+                className="text-xs sm:text-sm"
+              >
+                {tag}
+              </Badge>
+            ))}
+            {content.tags.length > 3 && (
+              <Badge
+                variant="outline"
+                className="text-xs sm:text-sm"
+              >
+                +{content.tags.length - 3} more
+              </Badge>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

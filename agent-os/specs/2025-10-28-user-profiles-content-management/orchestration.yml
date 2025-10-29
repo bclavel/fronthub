@@ -1,0 +1,11 @@
+task_groups:
+  - name: User Profile API Endpoints
+    claude_code_subagent: api-engineer
+  - name: Content Edit & Delete API Endpoints
+    claude_code_subagent: api-engineer
+  - name: Profile Page and User Components
+    claude_code_subagent: ui-designer
+  - name: Content Edit Page
+    claude_code_subagent: ui-designer
+  - name: Integration Testing & Gap Analysis
+    claude_code_subagent: testing-engineer

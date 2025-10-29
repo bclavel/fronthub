@@ -160,11 +160,12 @@ export async function GET(request: NextRequest) {
     const offset = (validatedParams.page - 1) * validatedParams.limit;
 
     // Fetch content with filters, sorting, and pagination
+    // Populate author with firstName, lastName, avatar, and id for profile links
     const content = await Content.find(query)
       .sort(sortOptions)
       .skip(offset)
       .limit(validatedParams.limit)
-      .populate('author', 'firstName lastName email')
+      .populate('author', 'firstName lastName email avatar')
       .lean();
 
     // Get total count for pagination

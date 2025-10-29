@@ -47,3 +47,21 @@ export const ContentSubmissionSchema = z
  * Use this for type-safe form handling
  */
 export type ContentSubmissionInput = z.infer<typeof ContentSubmissionSchema>;
+
+/**
+ * Content update validation schema (for PATCH endpoint)
+ * More flexible than submission schema - doesn't require file or URL
+ * Allows partial updates of content fields
+ */
+export const ContentUpdateSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').optional(),
+  description: z.string().trim().optional(),
+  tags: z.array(z.string().trim()).optional(),
+  type: z.enum(['presentation', 'pdf', 'link']).optional(),
+  externalUrl: z.string().url('Please enter a valid URL').trim().optional(),
+});
+
+/**
+ * TypeScript type inferred from update schema
+ */
+export type ContentUpdateInput = z.infer<typeof ContentUpdateSchema>;
