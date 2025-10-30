@@ -3,7 +3,7 @@
  * Handles content submissions including presentations, PDFs, and external links
  */
 
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document, Model } from 'mongoose';
 
 /**
  * Content document interface extending Mongoose Document
@@ -29,10 +29,17 @@ export interface IContent extends Document {
 }
 
 /**
+ * Content model interface with static methods
+ */
+export interface IContentModel extends Model<IContent> {
+  getCommentCount(contentId: mongoose.Types.ObjectId | string): Promise<number>;
+}
+
+/**
  * Mongoose schema for Content model
  * Enforces data validation, uniqueness constraints, and indexes
  */
-const ContentSchema = new Schema<IContent>(
+const ContentSchema = new Schema<IContent, IContentModel>(
   {
     title: {
       type: String,
@@ -153,6 +160,22 @@ ContentSchema.pre('save', function (next) {
 });
 
 /**
+ * Static method to calculate comment count for a specific content
+ * Uses aggregation for efficient counting
+ */
+ContentSchema.statics.getCommentCount = async function (
+  contentId: mongoose.Types.ObjectId | string
+): Promise<number> {
+  const Comment = mongoose.models.Comment || (await import('./Comment')).default;
+
+  const count = await Comment.countDocuments({
+    contentId: new mongoose.Types.ObjectId(contentId.toString())
+  });
+
+  return count;
+};
+
+/**
  * Indexes for performance optimization
  * - Text index on title for search functionality
  * - Index on tags for filtering
@@ -170,5 +193,5 @@ ContentSchema.index({ submittedAt: -1 });
  * Export Content model
  * Uses existing model if already compiled (for hot reloading in development)
  */
-export default mongoose.models.Content ||
-  mongoose.model<IContent>('Content', ContentSchema);
+export default (mongoose.models.Content as IContentModel) ||
+  mongoose.model<IContent, IContentModel>('Content', ContentSchema);

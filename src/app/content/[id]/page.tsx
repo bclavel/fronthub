@@ -1,7 +1,7 @@
 /**
  * Enhanced Content Detail Page
  * Displays content with embedded PDF/PPTX viewer and comprehensive metadata
- * Task Group 6: Complete enhanced detail page with viewer and metadata
+ * Enhanced with comment section (Task Group 7)
  */
 
 import { Suspense } from 'react';
@@ -15,7 +15,12 @@ import {
 } from '@/components/ui/card';
 import PDFViewer from '@/components/PDFViewer';
 import ContentMetadataSidebar from '@/components/ContentMetadataSidebar';
+import CommentSection from '@/components/CommentSection';
 import EmptyState from '@/components/EmptyState';
+import { getCurrentUser } from '@/lib/auth/session';
+import { connectDB } from '@/lib/db/mongodb';
+import Content from '@/lib/models/Content';
+import Comment from '@/lib/models/Comment';
 
 interface ContentDetailProps {
   params: {
@@ -24,25 +29,72 @@ interface ContentDetailProps {
 }
 
 /**
- * Fetch content data from API
+ * Fetch content data from database with comment count
  */
 async function getContent(id: string) {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-
   try {
-    const response = await fetch(`${baseUrl}/api/content/${id}`, {
-      cache: 'no-store',
-    });
+    await connectDB();
 
-    if (!response.ok) {
+    const content = await Content.findById(id)
+      .populate('author', 'firstName lastName email')
+      .lean();
+
+    if (!content) {
       return null;
     }
 
-    const result = await response.json();
-    return result.data;
+    // Get comment count for this content
+    const commentCount = await Comment.countDocuments({ contentId: id });
+
+    // Transform MongoDB document to plain object with string IDs
+    return {
+      ...content,
+      id: content._id.toString(),
+      _id: content._id.toString(),
+      author: {
+        ...content.author,
+        id: content.author._id.toString(),
+        _id: content.author._id.toString(),
+      },
+      likedBy: content.likedBy?.map((userId: any) => userId.toString()) || [],
+      commentCount,
+    };
   } catch (error) {
     console.error('Error fetching content:', error);
     return null;
+  }
+}
+
+/**
+ * Fetch comments for content
+ */
+async function getComments(contentId: string) {
+  try {
+    await connectDB();
+
+    const comments = await Comment.find({ contentId })
+      .populate('author', 'firstName lastName email')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Transform MongoDB documents to plain objects with string IDs
+    return comments.map((comment: any) => ({
+      ...comment,
+      _id: comment._id.toString(),
+      contentId: comment.contentId.toString(),
+      parentId: comment.parentId?.toString() || null,
+      author: {
+        _id: comment.author._id.toString(),
+        firstName: comment.author.firstName,
+        lastName: comment.author.lastName,
+        email: comment.author.email,
+      },
+      createdAt: comment.createdAt.toISOString(),
+      updatedAt: comment.updatedAt.toISOString(),
+    }));
+  } catch (error) {
+    console.error('Error fetching comments:', error);
+    return [];
   }
 }
 
@@ -68,7 +120,10 @@ async function incrementViewCount(id: string) {
  * Content Detail Server Component
  */
 async function ContentDetail({ params }: ContentDetailProps) {
-  const content = await getContent(params.id);
+  const [content, user] = await Promise.all([
+    getContent(params.id),
+    getCurrentUser(),
+  ]);
 
   // Handle content not found with EmptyState pattern
   if (!content) {
@@ -93,6 +148,9 @@ async function ContentDetail({ params }: ContentDetailProps) {
 
   // Increment view count after fetching content (non-blocking)
   incrementViewCount(params.id);
+
+  // Fetch comments for the content
+  const comments = await getComments(params.id);
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8
@@ -142,9 +200,25 @@ async function ContentDetail({ params }: ContentDetailProps) {
 
         {/* Right Column: Metadata Sidebar (mobile: top, desktop: 4/12) */}
         <div className="order-1 lg:order-2 lg:col-span-4">
-          <ContentMetadataSidebar content={content} />
+          <ContentMetadataSidebar
+            content={content}
+            currentUserId={user?.id}
+          />
         </div>
       </div>
+
+      {/* Comment Section - Below viewer and sidebar */}
+      {user && (
+        <div className="mt-6
+                        sm:mt-8
+                        lg:mt-10">
+          <CommentSection
+            contentId={params.id}
+            initialComments={comments}
+            currentUserId={user.id}
+          />
+        </div>
+      )}
     </div>
   );
 }

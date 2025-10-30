@@ -10,9 +10,9 @@
 
 5. [x] **Explore & Discovery System** — Build searchable grid view of all content with text search across title/description/tags, multi-select filters for content type and tags, sorting options (date, popularity, title), and "load more" pagination fetching 20 items at a time. `L`
 
-6. [ ] **User Profiles & Content Management** — Enhance profile pages to display user's full submission history in grid format, add edit/delete functionality for owned content with confirmation modals, implement content edit form pre-populated with existing data, and create author profile view for other users. `M`
+6. [x] **User Profiles & Content Management** — Enhance profile pages to display user's full submission history in grid format, add edit/delete functionality for owned content with confirmation modals, implement content edit form pre-populated with existing data, and create author profile view for other users. `M`
 
-7. [ ] **Engagement Features** — Add like/unlike functionality with user tracking to prevent duplicate likes, implement threaded comment system with create/read/delete operations, display engagement stats (views, likes, comment count) on detail pages, and update popular content rankings based on engagement metrics. `L`
+7. [x] **Engagement Features** — Add like/unlike functionality with user tracking to prevent duplicate likes, implement threaded comment system with create/read/delete operations, display engagement stats (views, likes, comment count) on detail pages, and update popular content rankings based on engagement metrics. `L`
 
 8. [ ] **Related Content & Recommendations** — Build related content algorithm based on shared tags and same author, display 4-6 related items on detail pages, optimize MongoDB queries for efficient tag-based lookup, and add "more from this author" section on profile pages. `S`
 
@@ -35,3 +35,5 @@
 > - **Feature #3 (Dashboard Landing Page) completed on October 26, 2025**
 > - **Feature #4 (Content Detail Page) completed on October 27, 2025**
 > - **Feature #5 (Explore & Discovery System) completed on October 28, 2025**
+> - **Feature #6 (User Profiles & Content Management) completed on October 29, 2025**
+> - **Feature #7 (Engagement Features) completed on October 30, 2025**

@@ -1,6 +1,7 @@
 /**
  * Dashboard data fetching utilities
  * Server-side functions for fetching latest and popular content
+ * Updated with new popularity formula including comments (Task Group 7)
  */
 
 import { connectDB } from '@/lib/db/mongodb';
@@ -39,7 +40,8 @@ export async function getLatestContent() {
 /**
  * Get popular content items
  * Fetches 4 most popular items from the last year
- * Popularity score = (viewCount * 1) + (likeCount * 3) + (downloadCount * 2)
+ * NEW Popularity score = viewCount + (likeCount * 5) + (commentCount * 10)
+ * Uses MongoDB aggregation with $lookup to join comments collection
  * @returns Array of content items with populated author field
  */
 export async function getPopularContent() {
@@ -57,19 +59,32 @@ export async function getPopularContent() {
           status: { $ne: 'archived' },
         },
       },
+      // Join with comments collection to count comments
+      {
+        $lookup: {
+          from: 'comments',
+          localField: '_id',
+          foreignField: 'contentId',
+          as: 'comments',
+        },
+      },
+      // Calculate comment count and new popularity score
       {
         $addFields: {
+          commentCount: { $size: '$comments' },
           popularityScore: {
             $add: [
-              { $multiply: ['$viewCount', 1] },
-              { $multiply: ['$likeCount', 3] },
-              { $multiply: ['$downloadCount', 2] },
+              '$viewCount',
+              { $multiply: ['$likeCount', 5] },
+              { $multiply: [{ $size: '$comments' }, 10] },
             ],
           },
         },
       },
+      // Sort by new popularity score descending
       { $sort: { popularityScore: -1 } },
       { $limit: 4 },
+      // Join with users collection for author data
       {
         $lookup: {
           from: 'users',
@@ -79,6 +94,12 @@ export async function getPopularContent() {
         },
       },
       { $unwind: '$author' },
+      // Remove comments array from final result (not needed in output)
+      {
+        $project: {
+          comments: 0,
+        },
+      },
     ]);
 
     // Transform MongoDB documents to plain objects with string IDs

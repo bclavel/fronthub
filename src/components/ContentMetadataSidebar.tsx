@@ -2,6 +2,7 @@
  * ContentMetadataSidebar Component
  * Displays comprehensive content metadata including engagement metrics,
  * author information, content details, and download functionality
+ * Enhanced with LikeButton and comment count (Task Group 7)
  */
 
 'use client';
@@ -10,10 +11,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import {
   Eye,
-  Heart,
   Download,
   FileText,
   Presentation,
+  MessageCircle,
   Link as LinkIcon,
 } from 'lucide-react';
 import {
@@ -25,6 +26,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { LikeButton } from '@/components/LikeButton';
 
 interface ContentMetadataSidebarProps {
   content: {
@@ -45,8 +47,11 @@ interface ContentMetadataSidebarProps {
     fileUrl?: string;
     viewCount: number;
     likeCount: number;
+    likedBy?: string[];
     downloadCount: number;
+    commentCount?: number;
   };
+  currentUserId?: string;
 }
 
 /**
@@ -123,6 +128,7 @@ function formatFileSize(bytes: number): string {
 
 export default function ContentMetadataSidebar({
   content,
+  currentUserId,
 }: ContentMetadataSidebarProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const authorName = `${content.author.firstName} ${content.author.lastName}`;
@@ -130,6 +136,11 @@ export default function ContentMetadataSidebar({
     content.author.firstName,
     content.author.lastName
   );
+
+  // Determine if current user has liked the content
+  const isLiked = currentUserId && content.likedBy
+    ? content.likedBy.includes(currentUserId)
+    : false;
 
   const handleDownload = async () => {
     try {
@@ -176,13 +187,14 @@ export default function ContentMetadataSidebar({
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {/* Section 1: Engagement Metrics */}
+        {/* Section 1: Engagement Metrics - Updated to 2x2 grid to accommodate 4 metrics */}
         <div>
           <h3 className="text-sm font-semibold text-muted-foreground mb-3
                          sm:text-base">
             Engagement
           </h3>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            {/* Views */}
             <div className="flex flex-col items-center gap-2 p-3 rounded-lg bg-muted/50 dark:bg-muted/20">
               <Eye
                 className="h-5 w-5 text-muted-foreground
@@ -201,8 +213,33 @@ export default function ContentMetadataSidebar({
               </div>
             </div>
 
+            {/* Like Button - replaces static likes display */}
             <div className="flex flex-col items-center gap-2 p-3 rounded-lg bg-muted/50 dark:bg-muted/20">
-              <Heart
+              {currentUserId ? (
+                <LikeButton
+                  contentId={content.id}
+                  initialLikeCount={content.likeCount}
+                  initialIsLiked={isLiked}
+                />
+              ) : (
+                <>
+                  <div className="flex flex-col items-center">
+                    <span className="text-xl font-bold
+                                   sm:text-2xl">
+                      {content.likeCount}
+                    </span>
+                    <span className="text-xs text-muted-foreground
+                                   sm:text-sm">
+                      Likes
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Comments */}
+            <div className="flex flex-col items-center gap-2 p-3 rounded-lg bg-muted/50 dark:bg-muted/20">
+              <MessageCircle
                 className="h-5 w-5 text-muted-foreground
                            sm:h-6 sm:w-6"
                 aria-hidden="true"
@@ -210,15 +247,16 @@ export default function ContentMetadataSidebar({
               <div className="flex flex-col items-center">
                 <span className="text-xl font-bold
                                sm:text-2xl">
-                  {content.likeCount}
+                  {content.commentCount || 0}
                 </span>
                 <span className="text-xs text-muted-foreground
                                sm:text-sm">
-                  Likes
+                  Comments
                 </span>
               </div>
             </div>
 
+            {/* Downloads */}
             <div className="flex flex-col items-center gap-2 p-3 rounded-lg bg-muted/50 dark:bg-muted/20">
               <Download
                 className="h-5 w-5 text-muted-foreground
