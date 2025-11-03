@@ -2,6 +2,7 @@
  * Enhanced Content Detail Page
  * Displays content with embedded PDF/PPTX viewer and comprehensive metadata
  * Enhanced with comment section (Task Group 7)
+ * Enhanced with recommendation sections (Task Group 3)
  */
 
 import { Suspense } from 'react';
@@ -16,6 +17,8 @@ import {
 import PDFViewer from '@/components/PDFViewer';
 import ContentMetadataSidebar from '@/components/ContentMetadataSidebar';
 import CommentSection from '@/components/CommentSection';
+import RelatedContentSection from '@/components/RelatedContentSection';
+import MoreFromAuthorSection from '@/components/MoreFromAuthorSection';
 import EmptyState from '@/components/EmptyState';
 import { getCurrentUser } from '@/lib/auth/session';
 import { connectDB } from '@/lib/db/mongodb';
@@ -219,6 +222,15 @@ async function ContentDetail({ params }: ContentDetailProps) {
           />
         </div>
       )}
+
+      {/* Related Content Section - Below comment section */}
+      <RelatedContentSection contentId={params.id} />
+
+      {/* More From Author Section - Below related content */}
+      <MoreFromAuthorSection
+        authorId={content.author._id}
+        currentContentId={params.id}
+      />
     </div>
   );
 }

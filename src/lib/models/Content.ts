@@ -178,16 +178,46 @@ ContentSchema.statics.getCommentCount = async function (
 /**
  * Indexes for performance optimization
  * - Text index on title for search functionality
+ * - Text index on description for full-text search
  * - Index on tags for filtering
  * - Index on author for user profile queries
  * - Index on submittedAt for sorting by date
- * - Text index on description for full-text search
+ * - Compound index for recommendation queries (Feature #8)
  */
 ContentSchema.index({ title: 'text' });
 ContentSchema.index({ description: 'text' });
 ContentSchema.index({ tags: 1 });
 ContentSchema.index({ author: 1 });
 ContentSchema.index({ submittedAt: -1 });
+
+/**
+ * Compound index for recommendation queries
+ * Purpose: Optimize related content and author content queries
+ *
+ * Query patterns supported:
+ * 1. Tag-based content lookup with engagement sorting
+ *    - Filter by tags array using $in operator
+ *    - Sort by engagement metrics (viewCount, likeCount)
+ * 2. Author-based content lookup with engagement sorting
+ *    - Filter by author ObjectId
+ *    - Sort by engagement metrics
+ * 3. Combined tag + author filtering with engagement
+ *    - Used in recommendation algorithm for same-author prioritization
+ *
+ * Index order rationale:
+ * - tags (1): Ascending, supports array membership queries
+ * - author (1): Ascending, enables author filtering
+ * - viewCount (-1): Descending, prioritizes popular content
+ * - likeCount (-1): Descending, combined with viewCount for engagement score
+ *
+ * Performance target: Related content queries < 200ms
+ */
+ContentSchema.index({
+  tags: 1,
+  author: 1,
+  viewCount: -1,
+  likeCount: -1
+});
 
 /**
  * Export Content model
