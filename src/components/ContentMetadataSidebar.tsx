@@ -3,6 +3,7 @@
  * Displays comprehensive content metadata including engagement metrics,
  * author information, content details, and download functionality
  * Enhanced with LikeButton and comment count (Task Group 7)
+ * Enhanced with secure download links for Feature #9 (Task 3.4)
  */
 
 'use client';
@@ -126,6 +127,22 @@ function formatFileSize(bytes: number): string {
   return `${kb.toFixed(2)} KB`;
 }
 
+/**
+ * Get file type display name from content type
+ */
+function getFileTypeDisplay(type: string): string {
+  switch (type) {
+    case 'presentation':
+      return 'Presentation';
+    case 'pdf':
+      return 'PDF Document';
+    case 'link':
+      return 'External Link';
+    default:
+      return type;
+  }
+}
+
 export default function ContentMetadataSidebar({
   content,
   currentUserId,
@@ -142,15 +159,33 @@ export default function ContentMetadataSidebar({
     ? content.likedBy.includes(currentUserId)
     : false;
 
+  /**
+   * Handle secure file download via API endpoint
+   * Uses /api/files/download/[filename] for authenticated access
+   */
   const handleDownload = async () => {
+    if (!content.fileUrl || !content.fileName) {
+      return;
+    }
+
     try {
       setIsDownloading(true);
 
-      const response = await fetch(`/api/content/${content.id}/download`, {
-        method: 'POST',
+      // Extract filename from fileUrl (e.g., /uploads/abc123.pdf -> abc123.pdf)
+      const filename = content.fileUrl.split('/').pop();
+      if (!filename) {
+        throw new Error('Invalid file URL');
+      }
+
+      // Use secure download API endpoint
+      const response = await fetch(`/api/files/download/${filename}`, {
+        method: 'GET',
       });
 
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('You must be signed in to download this file');
+        }
         throw new Error('Download failed');
       }
 
@@ -163,7 +198,7 @@ export default function ContentMetadataSidebar({
       // Create a temporary link and trigger download
       const link = document.createElement('a');
       link.href = url;
-      link.download = content.fileName || 'download';
+      link.download = content.fileName;
       document.body.appendChild(link);
       link.click();
 
@@ -172,6 +207,7 @@ export default function ContentMetadataSidebar({
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Download failed:', error);
+      alert(error instanceof Error ? error.message : 'Download failed. Please try again.');
     } finally {
       setIsDownloading(false);
     }
@@ -317,9 +353,9 @@ export default function ContentMetadataSidebar({
             {/* Content Type */}
             <div className="flex items-center gap-2">
               {getContentIcon(content.type)}
-              <span className="text-sm text-foreground capitalize
+              <span className="text-sm text-foreground
                              sm:text-base">
-                {content.type}
+                {getFileTypeDisplay(content.type)}
               </span>
             </div>
 
@@ -333,6 +369,20 @@ export default function ContentMetadataSidebar({
                 <span className="text-sm text-foreground
                                sm:text-base">
                   {formatFileSize(content.fileSize)}
+                </span>
+              </div>
+            )}
+
+            {/* File Name */}
+            {content.fileName && (
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground
+                               sm:text-sm">
+                  File Name
+                </span>
+                <span className="text-sm text-foreground break-all
+                               sm:text-base">
+                  {content.fileName}
                 </span>
               </div>
             )}
@@ -361,7 +411,7 @@ export default function ContentMetadataSidebar({
           </div>
         </div>
 
-        {/* Section 4: Download Button (conditional) */}
+        {/* Section 4: Secure Download Button (conditional) */}
         {content.fileUrl && (
           <div className="pt-2">
             <Button
@@ -375,7 +425,7 @@ export default function ContentMetadataSidebar({
                            sm:h-5 sm:w-5"
                 aria-hidden="true"
               />
-              {isDownloading ? 'Downloading...' : 'Download'}
+              {isDownloading ? 'Downloading...' : 'Download File'}
             </Button>
           </div>
         )}

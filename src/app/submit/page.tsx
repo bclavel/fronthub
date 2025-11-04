@@ -2,6 +2,7 @@
  * Content Submission Form Page
  * Allows authenticated users to submit presentations, PDFs, or external links
  * with metadata (title, description, tags)
+ * Enhanced with loading spinner for Feature #9
  */
 
 'use client';
@@ -10,6 +11,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
 import { ContentSubmissionSchema, type ContentSubmissionInput } from '@/lib/validations/content';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -193,9 +195,6 @@ export default function SubmitPage() {
                     accept=".ppt,.pptx,.pdf"
                   />
                 </FormControl>
-                <FormDescription>
-                  PPT, PPTX, or PDF files (max 50MB)
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -262,7 +261,14 @@ export default function SubmitPage() {
             className="w-full"
             disabled={isLoading}
           >
-            {isLoading ? 'Submitting...' : 'Submit Content'}
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                Uploading...
+              </>
+            ) : (
+              'Submit Content'
+            )}
           </Button>
         </form>
       </Form>

@@ -4,6 +4,8 @@
  */
 
 import mongoose, { Schema, Document, Model } from 'mongoose';
+import { promises as fs } from 'fs';
+import path from 'path';
 
 /**
  * Content document interface extending Mongoose Document
@@ -20,6 +22,8 @@ export interface IContent extends Document {
   externalUrl?: string;
   fileName?: string;
   fileSize?: number;
+  thumbnailUrl?: string;
+  thumbnailStatus?: 'pending' | 'generated' | 'failed';
   viewCount: number;
   likeCount: number;
   likedBy: mongoose.Types.ObjectId[];
@@ -92,6 +96,15 @@ const ContentSchema = new Schema<IContent, IContentModel>(
       type: Number,
       min: [0, 'File size cannot be negative'],
     },
+    thumbnailUrl: {
+      type: String,
+      trim: true,
+    },
+    thumbnailStatus: {
+      type: String,
+      enum: ['pending', 'generated', 'failed'],
+      default: 'pending',
+    },
     viewCount: {
       type: Number,
       default: 0,
@@ -157,6 +170,61 @@ ContentSchema.pre('save', function (next) {
     this.title = this.fileName;
   }
   next();
+});
+
+/**
+ * Pre-remove middleware to delete associated files when content is deleted
+ * Deletes original file, thumbnail, and converted PDF from filesystem
+ * Errors are logged but don't fail the content deletion operation
+ */
+ContentSchema.pre('deleteOne', { document: true, query: false }, async function (next) {
+  try {
+    const publicDir = path.join(process.cwd(), 'public');
+
+    // Delete original file if exists
+    if (this.fileUrl) {
+      const originalFilePath = path.join(publicDir, this.fileUrl.replace(/^\//, ''));
+      try {
+        await fs.unlink(originalFilePath);
+        console.log(`Deleted original file: ${originalFilePath}`);
+      } catch (error) {
+        console.error(`Error deleting original file ${originalFilePath}:`, error);
+        // Continue execution - don't block content deletion
+      }
+    }
+
+    // Delete thumbnail if exists
+    if (this.thumbnailUrl) {
+      const thumbnailPath = path.join(publicDir, this.thumbnailUrl.replace(/^\//, ''));
+      try {
+        await fs.unlink(thumbnailPath);
+        console.log(`Deleted thumbnail: ${thumbnailPath}`);
+      } catch (error) {
+        console.error(`Error deleting thumbnail ${thumbnailPath}:`, error);
+        // Continue execution - don't block content deletion
+      }
+    }
+
+    // Delete converted PDF if exists
+    if (this.fileUrl) {
+      const fileName = path.basename(this.fileUrl);
+      const nameWithoutExt = path.parse(fileName).name;
+      const convertedPdfPath = path.join(publicDir, 'uploads', 'converted', `${nameWithoutExt}.pdf`);
+      try {
+        await fs.unlink(convertedPdfPath);
+        console.log(`Deleted converted PDF: ${convertedPdfPath}`);
+      } catch (error) {
+        // No logging needed - converted PDF may not exist for all file types
+        // This is expected for PDFs and link content types
+      }
+    }
+
+    next();
+  } catch (error) {
+    console.error('Error in pre-remove middleware:', error);
+    // Don't block content deletion even if file cleanup fails
+    next();
+  }
 });
 
 /**

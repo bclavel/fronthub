@@ -3,10 +3,12 @@
  * Reusable card for displaying content items in grids
  * Shows content metadata with proper truncation and links to detail page
  * Author name links to profile page
+ * Enhanced with thumbnail display for Feature #9
  */
 
 import Link from 'next/link';
-import { Eye, Heart, FileText, Presentation, Link as LinkIcon } from 'lucide-react';
+import Image from 'next/image';
+import { Eye, Heart, FileText, Presentation, Link as LinkIcon, Loader2, AlertCircle } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -84,6 +86,11 @@ export default function ContentCard({ content }: ContentCardProps) {
   const authorName = `${author.firstName} ${author.lastName}`;
   const authorInitials = getAuthorInitials(author.firstName, author.lastName);
 
+  // Determine thumbnail display state
+  const hasThumbnail = content.thumbnailUrl && content.thumbnailStatus === 'generated';
+  const thumbnailPending = content.thumbnailStatus === 'pending';
+  const thumbnailFailed = content.thumbnailStatus === 'failed';
+
   return (
     <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-200">
       <Link
@@ -91,23 +98,60 @@ export default function ContentCard({ content }: ContentCardProps) {
         className="block transition-all duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
       >
         <CardHeader className="space-y-3 sm:space-y-4">
-          <div className="flex items-start gap-3 sm:gap-4">
-            <div className="flex-shrink-0 mt-1">
-              {getContentIcon(content.type)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <CardTitle className="text-lg line-clamp-2
-                                    sm:text-xl">
-                {content.title}
-              </CardTitle>
-            </div>
+          {/* Thumbnail Section */}
+          <div className="relative w-full aspect-video rounded-md overflow-hidden bg-muted">
+            {hasThumbnail ? (
+              <Image
+                src={content.thumbnailUrl!}
+                alt={`Thumbnail for ${content.title}`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover"
+                priority={false}
+              />
+            ) : thumbnailPending ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2
+                              sm:gap-3">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground
+                                   sm:h-10 sm:w-10"
+                         aria-hidden="true" />
+                <p className="text-xs text-muted-foreground
+                              sm:text-sm">
+                  Generating thumbnail...
+                </p>
+              </div>
+            ) : thumbnailFailed ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2
+                              sm:gap-3">
+                <AlertCircle className="h-8 w-8 text-muted-foreground
+                                       sm:h-10 sm:w-10"
+                             aria-hidden="true" />
+                <p className="text-xs text-muted-foreground
+                              sm:text-sm">
+                  No preview available
+                </p>
+              </div>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                {getContentIcon(content.type)}
+              </div>
+            )}
           </div>
-          {content.description && (
-            <CardDescription className="text-sm line-clamp-3
-                                       sm:text-base">
-              {content.description}
-            </CardDescription>
-          )}
+
+          {/* Title and Description */}
+          <div className="space-y-2
+                          sm:space-y-3">
+            <CardTitle className="text-lg line-clamp-2
+                                  sm:text-xl">
+              {content.title}
+            </CardTitle>
+            {content.description && (
+              <CardDescription className="text-sm line-clamp-2
+                                         sm:text-base">
+                {content.description}
+              </CardDescription>
+            )}
+          </div>
         </CardHeader>
       </Link>
 

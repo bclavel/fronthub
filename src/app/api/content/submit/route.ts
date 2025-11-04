@@ -23,6 +23,7 @@ import { z } from 'zod';
  * POST handler for content submission
  * Accepts multipart/form-data for file uploads
  * Returns created content metadata on success
+ * Triggers async thumbnail generation for uploaded files
  */
 export async function POST(request: NextRequest) {
   try {
@@ -172,6 +173,28 @@ export async function POST(request: NextRequest) {
     });
 
     await content.save();
+
+    // Trigger async thumbnail generation for uploaded files
+    // Don't wait for completion - return success response immediately
+    if (fileUrl && (contentType === 'presentation' || contentType === 'pdf')) {
+      const baseUrl = request.nextUrl.origin;
+      const contentId = content._id.toString();
+
+      // Call thumbnail generation endpoint asynchronously
+      fetch(`${baseUrl}/api/files/generate-thumbnail`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fileUrl,
+          contentId,
+        }),
+      }).catch((error) => {
+        // Log error but don't fail the request
+        console.error('Failed to trigger thumbnail generation:', error);
+      });
+    }
 
     // Return success response
     return NextResponse.json(
