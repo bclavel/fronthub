@@ -33,6 +33,7 @@ const ExploreQuerySchema = z.object({
 /**
  * GET handler for content exploration
  * Returns filtered, sorted, and paginated content
+ * When search parameter is provided, includes text relevance scores for ranking
  */
 export async function GET(request: NextRequest) {
   try {
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
     // Build MongoDB query object
     const query: any = {};
 
-    // Search filter: Full-text search on title and description
+    // Search filter: Full-text search on title, description, and tags
     if (validatedParams.search) {
       query.$text = { $search: validatedParams.search };
     }
@@ -138,6 +139,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Determine sort order based on sort parameter
+    // When search is active, prioritize text score for relevance ranking
     let sortOptions: any;
     switch (validatedParams.sort) {
       case 'newest':
@@ -156,12 +158,27 @@ export async function GET(request: NextRequest) {
         sortOptions = { submittedAt: -1 };
     }
 
+    // Prioritize text score when search is active for better relevance ranking
+    if (validatedParams.search) {
+      sortOptions = { score: { $meta: 'textScore' }, ...sortOptions };
+    }
+
     // Calculate pagination offset
     const offset = (validatedParams.page - 1) * validatedParams.limit;
 
+    // Build query with conditional text score projection
+    let contentQuery = Content.find(query);
+
+    // Add text score projection when search is active
+    if (validatedParams.search) {
+      contentQuery = contentQuery.select({
+        score: { $meta: 'textScore' },
+      });
+    }
+
     // Fetch content with filters, sorting, and pagination
     // Populate author with firstName, lastName, avatar, and id for profile links
-    const content = await Content.find(query)
+    const content = await contentQuery
       .sort(sortOptions)
       .skip(offset)
       .limit(validatedParams.limit)
@@ -176,16 +193,26 @@ export async function GET(request: NextRequest) {
     const hasMore = validatedParams.page < totalPages;
 
     // Transform MongoDB documents to plain objects with string IDs
-    const transformedContent = content.map((item: any) => ({
-      ...item,
-      _id: item._id.toString(),
-      author: item.author
-        ? {
-            ...item.author,
-            _id: item.author._id.toString(),
-          }
-        : null,
-    }));
+    // Include textScore when search is active for client-side display
+    const transformedContent = content.map((item: any) => {
+      const transformed: any = {
+        ...item,
+        _id: item._id.toString(),
+        author: item.author
+          ? {
+              ...item.author,
+              _id: item.author._id.toString(),
+            }
+          : null,
+      };
+
+      // Include score field in response when search is active
+      if (validatedParams.search && item.score !== undefined) {
+        transformed.score = item.score;
+      }
+
+      return transformed;
+    });
 
     // Return success response with content and pagination data
     return NextResponse.json(

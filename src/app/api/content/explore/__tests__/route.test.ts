@@ -373,4 +373,285 @@ describe('GET /api/content/explore', () => {
       })
     );
   });
+
+  /**
+   * Test 9: Search with text score returns textScore in results
+   * Tests that when search parameter is provided, textScore field is included
+   */
+  it('should return textScore field when search parameter is provided', async () => {
+    mockGetServerSession.mockResolvedValue(mockSession as any);
+
+    const mockContent = [
+      {
+        _id: 'content1',
+        title: 'React Tutorial',
+        description: 'Learn React basics',
+        type: 'presentation',
+        tags: ['react', 'javascript'],
+        submittedAt: new Date('2024-01-15'),
+        author: {
+          _id: 'author1',
+          firstName: 'John',
+          lastName: 'Doe',
+          email: 'john@example.com',
+        },
+        viewCount: 10,
+        likeCount: 5,
+        downloadCount: 3,
+        score: 2.5,
+      },
+    ];
+
+    const mockQuery = {
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(mockContent),
+    };
+
+    const mockCountDocuments = jest.fn().mockResolvedValue(1);
+
+    (Content.find as jest.Mock).mockReturnValue(mockQuery);
+    (Content.countDocuments as jest.Mock).mockReturnValue({
+      exec: mockCountDocuments,
+    });
+
+    const request = new NextRequest(
+      'http://localhost:3000/api/content/explore?search=react'
+    );
+    const response = await GET(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.success).toBe(true);
+    expect(data.data.content[0]).toHaveProperty('score');
+    expect(typeof data.data.content[0].score).toBe('number');
+  });
+
+  /**
+   * Test 10: Search results are sorted by relevance score when search is active
+   * Tests that text score is used for sorting when search parameter is present
+   */
+  it('should sort by textScore when search parameter is provided', async () => {
+    mockGetServerSession.mockResolvedValue(mockSession as any);
+
+    const mockQuery = {
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([]),
+    };
+
+    const mockCountDocuments = jest.fn().mockResolvedValue(0);
+
+    (Content.find as jest.Mock).mockReturnValue(mockQuery);
+    (Content.countDocuments as jest.Mock).mockReturnValue({
+      exec: mockCountDocuments,
+    });
+
+    const request = new NextRequest(
+      'http://localhost:3000/api/content/explore?search=react&sort=newest'
+    );
+    await GET(request);
+
+    // Verify that score is prioritized in sort options
+    expect(mockQuery.sort).toHaveBeenCalledWith(
+      expect.objectContaining({
+        score: { $meta: 'textScore' },
+      })
+    );
+  });
+
+  /**
+   * Test 11: Search without search parameter works as before (no score field)
+   * Tests backward compatibility when no search parameter is provided
+   */
+  it('should not return score field when search parameter is not provided', async () => {
+    mockGetServerSession.mockResolvedValue(mockSession as any);
+
+    const mockContent = [
+      {
+        _id: 'content1',
+        title: 'Test Content',
+        type: 'presentation',
+        tags: ['react', 'typescript'],
+        submittedAt: new Date('2024-01-15'),
+        author: {
+          _id: 'author1',
+          firstName: 'John',
+          lastName: 'Doe',
+          email: 'john@example.com',
+        },
+        viewCount: 10,
+        likeCount: 5,
+        downloadCount: 3,
+      },
+    ];
+
+    const mockQuery = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(mockContent),
+    };
+
+    const mockCountDocuments = jest.fn().mockResolvedValue(1);
+
+    (Content.find as jest.Mock).mockReturnValue(mockQuery);
+    (Content.countDocuments as jest.Mock).mockReturnValue({
+      exec: mockCountDocuments,
+    });
+
+    const request = new NextRequest('http://localhost:3000/api/content/explore');
+    const response = await GET(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.data.content[0]).not.toHaveProperty('score');
+  });
+
+  /**
+   * Test 12: textScore values are positive numbers for matching results
+   * Tests that textScore is a valid positive number
+   */
+  it('should return positive textScore values for matching results', async () => {
+    mockGetServerSession.mockResolvedValue(mockSession as any);
+
+    const mockContent = [
+      {
+        _id: 'content1',
+        title: 'React Tutorial',
+        description: 'Learn React',
+        type: 'presentation',
+        tags: ['react'],
+        submittedAt: new Date('2024-01-15'),
+        author: {
+          _id: 'author1',
+          firstName: 'John',
+          lastName: 'Doe',
+          email: 'john@example.com',
+        },
+        viewCount: 10,
+        likeCount: 5,
+        downloadCount: 3,
+        score: 3.2,
+      },
+      {
+        _id: 'content2',
+        title: 'Advanced React',
+        description: 'React patterns',
+        type: 'presentation',
+        tags: ['react'],
+        submittedAt: new Date('2024-01-16'),
+        author: {
+          _id: 'author2',
+          firstName: 'Jane',
+          lastName: 'Smith',
+          email: 'jane@example.com',
+        },
+        viewCount: 15,
+        likeCount: 8,
+        downloadCount: 5,
+        score: 2.1,
+      },
+    ];
+
+    const mockQuery = {
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(mockContent),
+    };
+
+    const mockCountDocuments = jest.fn().mockResolvedValue(2);
+
+    (Content.find as jest.Mock).mockReturnValue(mockQuery);
+    (Content.countDocuments as jest.Mock).mockReturnValue({
+      exec: mockCountDocuments,
+    });
+
+    const request = new NextRequest(
+      'http://localhost:3000/api/content/explore?search=react'
+    );
+    const response = await GET(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.data.content).toHaveLength(2);
+    data.data.content.forEach((item: any) => {
+      expect(item.score).toBeGreaterThan(0);
+      expect(typeof item.score).toBe('number');
+    });
+  });
+
+  /**
+   * Test 13: Combined filters (search + tags + type) work correctly
+   * Tests that search with text score works alongside other filters
+   */
+  it('should apply search with textScore alongside other filters', async () => {
+    mockGetServerSession.mockResolvedValue(mockSession as any);
+
+    const mockContent = [
+      {
+        _id: 'content1',
+        title: 'React TypeScript Guide',
+        description: 'Learn React with TypeScript',
+        type: 'presentation',
+        tags: ['react', 'typescript'],
+        submittedAt: new Date('2024-01-15'),
+        author: {
+          _id: 'author1',
+          firstName: 'John',
+          lastName: 'Doe',
+          email: 'john@example.com',
+        },
+        viewCount: 10,
+        likeCount: 5,
+        downloadCount: 3,
+        score: 2.8,
+      },
+    ];
+
+    const mockQuery = {
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(mockContent),
+    };
+
+    const mockCountDocuments = jest.fn().mockResolvedValue(1);
+
+    (Content.find as jest.Mock).mockReturnValue(mockQuery);
+    (Content.countDocuments as jest.Mock).mockReturnValue({
+      exec: mockCountDocuments,
+    });
+
+    const request = new NextRequest(
+      'http://localhost:3000/api/content/explore?search=react&tags=typescript&types=presentation'
+    );
+    const response = await GET(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.success).toBe(true);
+    expect(data.data.content[0]).toHaveProperty('score');
+
+    // Verify all filters were applied
+    expect(Content.find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        $text: { $search: 'react' },
+        tags: { $in: ['typescript'] },
+        type: { $in: ['presentation'] },
+      })
+    );
+  });
 });

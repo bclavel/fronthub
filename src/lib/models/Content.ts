@@ -245,15 +245,32 @@ ContentSchema.statics.getCommentCount = async function (
 
 /**
  * Indexes for performance optimization
- * - Text index on title for search functionality
- * - Text index on description for full-text search
- * - Index on tags for filtering
- * - Index on author for user profile queries
- * - Index on submittedAt for sorting by date
- * - Compound index for recommendation queries (Feature #8)
+ *
+ * Compound text index for full-text search (Feature #10)
+ * Purpose: Enable efficient full-text search across title, description, and tags
+ *
+ * Query patterns supported:
+ * 1. Text search across multiple fields
+ *    - MongoDB $text operator: { $text: { $search: 'search term' } }
+ *    - Searches title, description, and tags simultaneously
+ * 2. Text score projection and sorting
+ *    - Project score: .select({ score: { $meta: 'textScore' } })
+ *    - Sort by relevance: .sort({ score: { $meta: 'textScore' } })
+ * 3. Combined with other filters
+ *    - Can be used with type, author, date filters
+ *
+ * Index benefits:
+ * - Single text index reduces index maintenance overhead vs separate indexes
+ * - MongoDB automatically handles text search scoring and relevance ranking
+ * - Supports case-insensitive search
+ * - Automatically tokenizes and stems search terms
+ *
+ * Note: MongoDB only allows one text index per collection. This compound index
+ * replaces the previous separate text indexes on title and description.
  */
-ContentSchema.index({ title: 'text' });
-ContentSchema.index({ description: 'text' });
+ContentSchema.index({ title: 'text', description: 'text', tags: 'text' });
+
+// Additional indexes for filtering and sorting
 ContentSchema.index({ tags: 1 });
 ContentSchema.index({ author: 1 });
 ContentSchema.index({ submittedAt: -1 });
