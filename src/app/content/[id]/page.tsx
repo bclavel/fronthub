@@ -3,6 +3,7 @@
  * Displays content with embedded PDF/PPTX viewer and comprehensive metadata
  * Enhanced with comment section (Task Group 7)
  * Enhanced with recommendation sections (Task Group 3)
+ * Enhanced with unique view tracking (Analytics Feature)
  */
 
 import { Suspense } from 'react';
@@ -20,6 +21,7 @@ import CommentSection from '@/components/CommentSection';
 import RelatedContentSection from '@/components/RelatedContentSection';
 import MoreFromAuthorSection from '@/components/MoreFromAuthorSection';
 import EmptyState from '@/components/EmptyState';
+import { ViewTracker } from '@/components/ViewTracker';
 import { getCurrentUser } from '@/lib/auth/session';
 import { connectDB } from '@/lib/db/mongodb';
 import Content from '@/lib/models/Content';
@@ -102,24 +104,6 @@ async function getComments(contentId: string) {
 }
 
 /**
- * Increment view count for content (silent, non-blocking)
- */
-async function incrementViewCount(id: string) {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-
-  try {
-    await fetch(`${baseUrl}/api/content/${id}/view`, {
-      method: 'PATCH',
-      cache: 'no-store',
-    });
-    // Silent success - don't block page render
-  } catch (error) {
-    // Silent error - don't block page render
-    console.error('Error incrementing view count:', error);
-  }
-}
-
-/**
  * Content Detail Server Component
  */
 async function ContentDetail({ params }: ContentDetailProps) {
@@ -149,9 +133,6 @@ async function ContentDetail({ params }: ContentDetailProps) {
     );
   }
 
-  // Increment view count after fetching content (non-blocking)
-  incrementViewCount(params.id);
-
   // Fetch comments for the content
   const comments = await getComments(params.id);
 
@@ -159,6 +140,13 @@ async function ContentDetail({ params }: ContentDetailProps) {
     <div className="container mx-auto max-w-7xl px-4 py-8
                     sm:px-6 sm:py-12
                     lg:px-8 lg:py-16">
+      {/* View Tracking Component - Client-side tracking for authenticated users */}
+      <ViewTracker
+        contentId={params.id}
+        userId={user?.id}
+        initialViewCount={content.viewCount || 0}
+      />
+
       {/* Page Title */}
       <div className="mb-6
                       sm:mb-8

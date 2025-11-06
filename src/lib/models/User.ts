@@ -17,6 +17,7 @@ export interface IUser extends Document {
   lastName: string;
   avatar: string;
   role: 'user' | 'admin';
+  lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -58,6 +59,9 @@ const UserSchema = new Schema<IUser>(
       type: String,
       enum: ['user', 'admin'],
       default: 'user',
+    },
+    lastLoginAt: {
+      type: Date,
     },
   },
   {

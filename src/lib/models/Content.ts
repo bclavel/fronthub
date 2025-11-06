@@ -25,6 +25,7 @@ export interface IContent extends Document {
   thumbnailUrl?: string;
   thumbnailStatus?: 'pending' | 'generated' | 'failed';
   viewCount: number;
+  viewedBy: mongoose.Types.ObjectId[];
   likeCount: number;
   likedBy: mongoose.Types.ObjectId[];
   downloadCount: number;
@@ -109,6 +110,11 @@ const ContentSchema = new Schema<IContent, IContentModel>(
       type: Number,
       default: 0,
       min: [0, 'View count cannot be negative'],
+    },
+    viewedBy: {
+      type: [Schema.Types.ObjectId],
+      ref: 'User',
+      default: [],
     },
     likeCount: {
       type: Number,
@@ -274,6 +280,13 @@ ContentSchema.index({ title: 'text', description: 'text', tags: 'text' });
 ContentSchema.index({ tags: 1 });
 ContentSchema.index({ author: 1 });
 ContentSchema.index({ submittedAt: -1 });
+
+/**
+ * Index for unique view tracking (Feature #11 - Analytics & Insights)
+ * Purpose: Optimize queries that check if a user has viewed content
+ * Used in view tracking endpoint to efficiently check viewedBy array membership
+ */
+ContentSchema.index({ viewedBy: 1 });
 
 /**
  * Compound index for recommendation queries

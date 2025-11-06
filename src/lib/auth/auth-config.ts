@@ -76,6 +76,27 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     /**
+     * SignIn callback - tracks user login activity
+     * Updates lastLoginAt timestamp for analytics (Feature #11)
+     */
+    async signIn({ user }) {
+      try {
+        if (user?.id) {
+          await connectDB();
+          await User.findByIdAndUpdate(
+            user.id,
+            { lastLoginAt: new Date() },
+            { new: true }
+          );
+        }
+        return true;
+      } catch (error) {
+        console.error('Error updating lastLoginAt:', error);
+        // Don't block login on tracking failure
+        return true;
+      }
+    },
+    /**
      * JWT callback - adds user data to JWT token
      * Token is stored in httpOnly cookie
      */
@@ -151,6 +172,7 @@ async function handleSignUp(credentials: Record<string, string> | undefined) {
       lastName: validatedData.lastName,
       avatar,
       role: 'user',
+      lastLoginAt: new Date(), // Set initial login timestamp
     });
 
     await newUser.save();
