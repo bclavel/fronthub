@@ -3,6 +3,7 @@
  * DELETE /api/content/[id]/like - Remove like from content
  * Protected routes - require authentication
  * Uses atomic MongoDB operations to prevent race conditions
+ * Uses centralized error handling for consistent responses
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -10,7 +11,12 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-config';
 import { connectDB } from '@/lib/db/mongodb';
 import Content from '@/lib/models/Content';
-import mongoose from 'mongoose';
+import {
+  handleApiError,
+  requireAuth,
+  validateObjectId,
+  NotFoundError,
+} from '@/lib/api/error-handler';
 
 /**
  * POST handler for adding a like to content
@@ -24,21 +30,10 @@ export async function POST(
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    requireAuth(session);
 
     // Validate ID format
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
+    validateObjectId(params.id, 'content ID');
 
     // Connect to database
     await connectDB();
@@ -54,10 +49,7 @@ export async function POST(
     );
 
     if (!content) {
-      return NextResponse.json(
-        { success: false, error: 'Content not found' },
-        { status: 404 }
-      );
+      throw new NotFoundError('Content', params.id);
     }
 
     // Return success response with updated like count
@@ -70,24 +62,7 @@ export async function POST(
       { status: 200 }
     );
   } catch (error) {
-    console.error('Like content error:', error);
-
-    // Handle Mongoose cast errors
-    if (error instanceof mongoose.Error.CastError) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error ? error.message : 'Failed to like content',
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -103,21 +78,10 @@ export async function DELETE(
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    requireAuth(session);
 
     // Validate ID format
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
+    validateObjectId(params.id, 'content ID');
 
     // Connect to database
     await connectDB();
@@ -133,10 +97,7 @@ export async function DELETE(
     );
 
     if (!content) {
-      return NextResponse.json(
-        { success: false, error: 'Content not found' },
-        { status: 404 }
-      );
+      throw new NotFoundError('Content', params.id);
     }
 
     // Return success response with updated like count
@@ -149,23 +110,6 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error('Unlike content error:', error);
-
-    // Handle Mongoose cast errors
-    if (error instanceof mongoose.Error.CastError) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error ? error.message : 'Failed to unlike content',
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

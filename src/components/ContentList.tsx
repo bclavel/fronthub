@@ -6,7 +6,7 @@
  */
 
 import Link from 'next/link';
-import { Eye, Heart, FileText, Presentation, Link as LinkIcon } from 'lucide-react';
+import { Eye, Heart, FileText, Presentation, Link as LinkIcon, FolderOpen } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -108,9 +108,15 @@ export default function ContentList({ content, isOwner }: ContentListProps) {
             ? "You haven't submitted any content yet. Start sharing your knowledge!"
             : "This user hasn't submitted any content yet."
         }
-        actionLabel={isOwner ? 'Submit Content' : undefined}
+        actionLabel={isOwner ? 'Submit your first content' : undefined}
         actionHref={isOwner ? '/submit' : undefined}
-        icon={<FileText className="h-12 w-12" />}
+        icon={
+          <FolderOpen
+            className="h-12 w-12
+                     sm:h-16 sm:w-16"
+            aria-hidden="true"
+          />
+        }
       />
     );
   }

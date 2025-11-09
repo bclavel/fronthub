@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import { MetricCard } from '@/components/admin/MetricCard';
 import { MonthlyTrendsChart } from '@/components/admin/MonthlyTrendsChart';
-import { FileText, Users, Tag, Download } from 'lucide-react';
+import { FileText, Users, Tag, Download, BarChart } from 'lucide-react';
 import Link from 'next/link';
 
 interface ContentItem {
@@ -71,6 +71,18 @@ export function AnalyticsDashboard({ data }: AnalyticsDashboardProps) {
     router.push(`/explore?tags=${encodeURIComponent(tag)}`);
   };
 
+  // Get date range display label
+  const getDateRangeLabel = () => {
+    switch (dateRange) {
+      case 'last30Days':
+        return 'last 30 days';
+      case 'last90Days':
+        return 'last 90 days';
+      default:
+        return 'all time';
+    }
+  };
+
   return (
     <div className="space-y-6
                     sm:space-y-8
@@ -118,30 +130,38 @@ export function AnalyticsDashboard({ data }: AnalyticsDashboardProps) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-wrap gap-2
-                            sm:gap-3">
-              {data.popularTags.map((tagData) => (
-                <button
-                  key={tagData.tag}
-                  onClick={() => handleTagClick(tagData.tag)}
-                  className="transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-full"
-                  aria-label={`View content tagged with ${tagData.tag}`}
-                >
-                  <Badge
-                    variant="secondary"
-                    className="cursor-pointer text-xs px-3 py-1
-                             sm:text-sm sm:px-4 sm:py-1.5"
+            {data.popularTags.length > 0 ? (
+              <div className="flex flex-wrap gap-2
+                              sm:gap-3">
+                {data.popularTags.map((tagData) => (
+                  <button
+                    key={tagData.tag}
+                    onClick={() => handleTagClick(tagData.tag)}
+                    className="transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-full"
+                    aria-label={`View content tagged with ${tagData.tag}`}
                   >
-                    {tagData.tag} ({tagData.count})
-                  </Badge>
-                </button>
-              ))}
-            </div>
-            {data.popularTags.length === 0 && (
-              <p className="text-sm text-muted-foreground
-                          sm:text-base">
-                No tags found
-              </p>
+                    <Badge
+                      variant="secondary"
+                      className="cursor-pointer text-xs px-3 py-1
+                               sm:text-sm sm:px-4 sm:py-1.5"
+                    >
+                      {tagData.tag} ({tagData.count})
+                    </Badge>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <Tag
+                  className="h-12 w-12 text-muted-foreground mb-3
+                           sm:h-16 sm:w-16"
+                  aria-hidden="true"
+                />
+                <p className="text-sm text-muted-foreground
+                            sm:text-base">
+                  No tags have been used yet
+                </p>
+              </div>
             )}
           </CardContent>
         </Card>
@@ -237,10 +257,21 @@ export function AnalyticsDashboard({ data }: AnalyticsDashboardProps) {
                 </table>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-8
-                          sm:text-base">
-                No downloads in this time period
-              </p>
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <BarChart
+                  className="h-12 w-12 text-muted-foreground mb-3
+                           sm:h-16 sm:w-16"
+                  aria-hidden="true"
+                />
+                <p className="text-sm text-muted-foreground font-medium mb-1
+                            sm:text-base">
+                  No data available for the {getDateRangeLabel()}
+                </p>
+                <p className="text-xs text-muted-foreground
+                            sm:text-sm">
+                  Try selecting a different time period
+                </p>
+              </div>
             )}
           </CardContent>
         </Card>

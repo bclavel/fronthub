@@ -2,6 +2,7 @@
  * GET /api/admin/analytics
  * Admin-only endpoint for fetching comprehensive analytics data
  * Returns overview metrics, popular tags, monthly trends, and most downloaded content
+ * Uses centralized error handling for consistent responses
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -10,7 +11,11 @@ import { authOptions } from '@/lib/auth/auth-config';
 import { connectDB } from '@/lib/db/mongodb';
 import Content from '@/lib/models/Content';
 import User from '@/lib/models/User';
-import mongoose from 'mongoose';
+import {
+  handleApiError,
+  requireAuth,
+  AuthorizationError,
+} from '@/lib/api/error-handler';
 
 /**
  * GET handler for admin analytics
@@ -21,20 +26,11 @@ export async function GET(request: NextRequest) {
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    requireAuth(session);
 
     // Verify admin role
     if (session.user.role !== 'admin') {
-      return NextResponse.json(
-        { success: false, error: 'Insufficient permissions' },
-        { status: 403 }
-      );
+      throw new AuthorizationError('Access to analytics is restricted to administrators');
     }
 
     // Connect to database
@@ -238,15 +234,6 @@ export async function GET(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error('Analytics fetch error:', error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error ? error.message : 'Failed to fetch analytics data',
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

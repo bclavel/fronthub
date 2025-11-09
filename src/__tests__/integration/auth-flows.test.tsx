@@ -6,8 +6,7 @@
  * - Complete sign up flow
  * - Complete sign in flow
  * - Session management
- * - Protected route enforcement
- * - Profile viewing
+ * - Form validation and error handling
  */
 
 import { render, screen, waitFor } from '@testing-library/react';
@@ -58,9 +57,9 @@ describe('Authentication Integration Tests', () => {
 
       render(<SignUpPage />);
 
-      // Fill out sign up form
+      // Fill out sign up form with valid password (uppercase, lowercase, number)
       await user.type(screen.getByLabelText(/^email$/i), 'newuser@example.com');
-      await user.type(screen.getByLabelText(/^password$/i), 'password123');
+      await user.type(screen.getByLabelText(/^password$/i), 'Password123');
       await user.type(screen.getByLabelText(/first name/i), 'John');
       await user.type(screen.getByLabelText(/last name/i), 'Doe');
 
@@ -71,7 +70,7 @@ describe('Authentication Integration Tests', () => {
       await waitFor(() => {
         expect(signIn).toHaveBeenCalledWith('credentials', {
           email: 'newuser@example.com',
-          password: 'password123',
+          password: 'Password123',
           firstName: 'John',
           lastName: 'Doe',
           action: 'signup',
@@ -85,7 +84,7 @@ describe('Authentication Integration Tests', () => {
       });
     });
 
-    it('handles duplicate email error during sign up', async () => {
+    it('handles duplicate email error during sign up with user-friendly message', async () => {
       const user = userEvent.setup();
 
       // Mock duplicate email error
@@ -97,20 +96,94 @@ describe('Authentication Integration Tests', () => {
 
       render(<SignUpPage />);
 
-      // Fill out sign up form
+      // Fill out sign up form completely to avoid validation errors
       await user.type(screen.getByLabelText(/^email$/i), 'existing@example.com');
-      await user.type(screen.getByLabelText(/^password$/i), 'password123');
+      await user.type(screen.getByLabelText(/^password$/i), 'Password123');
+      await user.type(screen.getByLabelText(/first name/i), 'John');
+      await user.type(screen.getByLabelText(/last name/i), 'Doe');
 
       // Submit form
       await user.click(screen.getByRole('button', { name: /create account/i }));
 
-      // Verify error message is displayed
+      // Verify user-friendly error message is displayed
       await waitFor(() => {
         expect(screen.getByText(/already registered/i)).toBeInTheDocument();
       });
 
       // Verify no redirect occurred
       expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it('displays inline validation error for weak password on sign up', async () => {
+      const user = userEvent.setup();
+
+      render(<SignUpPage />);
+
+      // Enter valid email but weak password (no uppercase or number)
+      await user.type(screen.getByLabelText(/^email$/i), 'test@example.com');
+      await user.type(screen.getByLabelText(/^password$/i), 'password');
+
+      // Submit form to trigger validation
+      await user.click(screen.getByRole('button', { name: /create account/i }));
+
+      // Verify inline validation error appears for password requirements
+      await waitFor(() => {
+        expect(screen.getByText(/uppercase.*lowercase.*number/i)).toBeInTheDocument();
+      });
+
+      // Verify signIn was not called
+      expect(signIn).not.toHaveBeenCalled();
+    });
+
+    it('displays inline validation error for missing required email field', async () => {
+      const user = userEvent.setup();
+
+      render(<SignUpPage />);
+
+      // Only fill password, leave email empty
+      await user.type(screen.getByLabelText(/^password$/i), 'Password123');
+
+      // Submit form to trigger validation
+      await user.click(screen.getByRole('button', { name: /create account/i }));
+
+      // Verify inline validation error appears for missing email
+      await waitFor(() => {
+        expect(screen.getByText(/email.*required/i)).toBeInTheDocument();
+      });
+
+      // Verify signIn was not called
+      expect(signIn).not.toHaveBeenCalled();
+    });
+
+    it('handles network error during sign up gracefully', async () => {
+      const user = userEvent.setup();
+
+      // Suppress console.error for this test
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      // Mock network error
+      (signIn as jest.Mock).mockRejectedValue(new Error('Network error'));
+
+      render(<SignUpPage />);
+
+      // Fill out complete sign up form to avoid validation errors
+      await user.type(screen.getByLabelText(/^email$/i), 'test@example.com');
+      await user.type(screen.getByLabelText(/^password$/i), 'Password123');
+      await user.type(screen.getByLabelText(/first name/i), 'Test');
+      await user.type(screen.getByLabelText(/last name/i), 'User');
+
+      // Submit form
+      await user.click(screen.getByRole('button', { name: /create account/i }));
+
+      // Verify generic error message is displayed
+      await waitFor(() => {
+        expect(screen.getByText(/something went wrong/i)).toBeInTheDocument();
+      });
+
+      // Verify no redirect occurred
+      expect(mockPush).not.toHaveBeenCalled();
+
+      consoleErrorSpy.mockRestore();
     });
   });
 
@@ -151,7 +224,7 @@ describe('Authentication Integration Tests', () => {
       });
     });
 
-    it('handles incorrect password error during sign in', async () => {
+    it('handles incorrect password error during sign in with generic message', async () => {
       const user = userEvent.setup();
 
       // Mock incorrect password error
@@ -170,7 +243,7 @@ describe('Authentication Integration Tests', () => {
       // Submit form
       await user.click(screen.getByRole('button', { name: /sign in/i }));
 
-      // Verify error message is displayed
+      // Verify generic error message is displayed (doesn't reveal which field is wrong)
       await waitFor(() => {
         expect(screen.getByText(/incorrect email or password/i)).toBeInTheDocument();
       });
@@ -179,7 +252,7 @@ describe('Authentication Integration Tests', () => {
       expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it('handles case-insensitive email lookup', async () => {
+    it('handles case-insensitive email lookup (email normalized to lowercase)', async () => {
       const user = userEvent.setup();
 
       // Mock successful sign in with uppercase email
@@ -207,6 +280,55 @@ describe('Authentication Integration Tests', () => {
           redirect: false,
         });
       });
+    });
+
+    it('displays inline validation error for missing password field', async () => {
+      const user = userEvent.setup();
+
+      render(<SignInPage />);
+
+      // Only fill email, leave password empty
+      await user.type(screen.getByLabelText(/email/i), 'test@example.com');
+
+      // Submit form to trigger validation
+      await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+      // Verify inline validation error appears for missing password
+      await waitFor(() => {
+        expect(screen.getByText(/password.*required/i)).toBeInTheDocument();
+      });
+
+      // Verify signIn was not called
+      expect(signIn).not.toHaveBeenCalled();
+    });
+
+    it('handles network error during sign in gracefully', async () => {
+      const user = userEvent.setup();
+
+      // Suppress console.error for this test
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      // Mock network error
+      (signIn as jest.Mock).mockRejectedValue(new Error('Network error'));
+
+      render(<SignInPage />);
+
+      // Fill out sign in form
+      await user.type(screen.getByLabelText(/email/i), 'test@example.com');
+      await user.type(screen.getByLabelText(/password/i), 'password123');
+
+      // Submit form
+      await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+      // Verify generic error message is displayed
+      await waitFor(() => {
+        expect(screen.getByText(/something went wrong/i)).toBeInTheDocument();
+      });
+
+      // Verify no redirect occurred
+      expect(mockPush).not.toHaveBeenCalled();
+
+      consoleErrorSpy.mockRestore();
     });
   });
 

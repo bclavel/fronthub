@@ -2,6 +2,7 @@
  * /api/content/[id] API endpoints
  * Handles GET, PATCH, and DELETE operations for individual content items
  * Protected routes - require authentication
+ * Uses centralized error handling for consistent responses
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -9,10 +10,15 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-config';
 import { connectDB } from '@/lib/db/mongodb';
 import Content from '@/lib/models/Content';
-import mongoose from 'mongoose';
 import { ContentUpdateSchema } from '@/lib/validations/content';
-import { z } from 'zod';
 import { deleteFile } from '@/lib/utils/fileUtils';
+import {
+  handleApiError,
+  requireAuth,
+  requireOwnership,
+  validateObjectId,
+  NotFoundError,
+} from '@/lib/api/error-handler';
 
 /**
  * GET handler for fetching content by ID
@@ -25,21 +31,10 @@ export async function GET(
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    requireAuth(session);
 
     // Validate ID format
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
+    validateObjectId(params.id, 'content ID');
 
     // Connect to database
     await connectDB();
@@ -51,10 +46,7 @@ export async function GET(
     );
 
     if (!content) {
-      return NextResponse.json(
-        { success: false, error: 'Content not found' },
-        { status: 404 }
-      );
+      throw new NotFoundError('Content', params.id);
     }
 
     // Return success response with content metadata
@@ -87,26 +79,7 @@ export async function GET(
       { status: 200 }
     );
   } catch (error) {
-    console.error('Content fetch error:', error);
-
-    // Handle Mongoose cast errors
-    if (error instanceof mongoose.Error.CastError) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Failed to fetch content',
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -122,21 +95,10 @@ export async function PATCH(
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    requireAuth(session);
 
     // Validate ID format
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
+    validateObjectId(params.id, 'content ID');
 
     // Connect to database
     await connectDB();
@@ -145,42 +107,19 @@ export async function PATCH(
     const content = await Content.findById(params.id);
 
     if (!content) {
-      return NextResponse.json(
-        { success: false, error: 'Content not found' },
-        { status: 404 }
-      );
+      throw new NotFoundError('Content', params.id);
     }
 
     // Verify ownership
-    if (content.author.toString() !== session.user.id) {
-      return NextResponse.json(
-        { success: false, error: 'You do not have permission to edit this content' },
-        { status: 403 }
-      );
-    }
+    requireOwnership(
+      session.user.id,
+      content.author.toString(),
+      'You do not have permission to edit this content'
+    );
 
-    // Parse request body
+    // Parse and validate request body with Zod schema
     const body = await request.json();
-
-    // Validate request body with Zod schema
-    let validatedData;
-    try {
-      validatedData = ContentUpdateSchema.parse(body);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return NextResponse.json(
-          {
-            success: false,
-            errors: error.errors.map((err) => ({
-              field: err.path.join('.'),
-              message: err.message,
-            })),
-          },
-          { status: 400 }
-        );
-      }
-      throw error;
-    }
+    const validatedData = ContentUpdateSchema.parse(body);
 
     // Update content fields
     if (validatedData.title !== undefined) {
@@ -235,40 +174,7 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
-    console.error('Content update error:', error);
-
-    // Handle Mongoose cast errors
-    if (error instanceof mongoose.Error.CastError) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
-
-    // Handle Mongoose validation errors
-    if (error instanceof mongoose.Error.ValidationError) {
-      return NextResponse.json(
-        {
-          success: false,
-          errors: Object.keys(error.errors).map((field) => ({
-            field,
-            message: error.errors[field].message,
-          })),
-        },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Failed to update content',
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -283,21 +189,10 @@ export async function DELETE(
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    requireAuth(session);
 
     // Validate ID format
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
+    validateObjectId(params.id, 'content ID');
 
     // Connect to database
     await connectDB();
@@ -306,19 +201,15 @@ export async function DELETE(
     const content = await Content.findById(params.id);
 
     if (!content) {
-      return NextResponse.json(
-        { success: false, error: 'Content not found' },
-        { status: 404 }
-      );
+      throw new NotFoundError('Content', params.id);
     }
 
     // Verify ownership
-    if (content.author.toString() !== session.user.id) {
-      return NextResponse.json(
-        { success: false, error: 'You do not have permission to delete this content' },
-        { status: 403 }
-      );
-    }
+    requireOwnership(
+      session.user.id,
+      content.author.toString(),
+      'You do not have permission to delete this content'
+    );
 
     // Delete associated files from /public/uploads folder
     // Log errors but don't fail if file deletion fails
@@ -332,25 +223,6 @@ export async function DELETE(
     // Return 204 No Content on success
     return new NextResponse(null, { status: 204 });
   } catch (error) {
-    console.error('Content deletion error:', error);
-
-    // Handle Mongoose cast errors
-    if (error instanceof mongoose.Error.CastError) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid content ID' },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Failed to delete content',
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

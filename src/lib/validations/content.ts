@@ -1,6 +1,7 @@
 /**
  * Zod validation schemas for content submission
  * Provides type-safe validation for content submission flows
+ * Enhanced with user-friendly error messages for better UX
  */
 
 import { z } from 'zod';
@@ -12,13 +13,21 @@ import { z } from 'zod';
  */
 export const ContentSubmissionSchema = z
   .object({
-    title: z.string().trim().optional(),
-    description: z.string().trim().optional(),
+    title: z
+      .string()
+      .trim()
+      .max(200, 'Title must not exceed 200 characters')
+      .optional(),
+    description: z
+      .string()
+      .trim()
+      .max(1000, 'Description must not exceed 1000 characters')
+      .optional(),
     file: z
       .instanceof(File)
       .refine(
         (file) => file.size <= 50 * 1024 * 1024,
-        'File size must not exceed 50MB'
+        'File size must not exceed 50MB. Please upload a smaller file.'
       )
       .refine(
         (file) =>
@@ -27,18 +36,21 @@ export const ContentSubmissionSchema = z
             'application/vnd.ms-powerpoint',
             'application/vnd.openxmlformats-officedocument.presentationml.presentation',
           ].includes(file.type),
-        'File type must be PPT, PPTX, or PDF'
+        'File type must be PPT, PPTX, or PDF. Please upload a supported file format.'
       )
       .optional(),
     externalUrl: z
       .string()
-      .url('Please enter a valid URL')
+      .url('Please enter a valid URL (e.g., https://example.com)')
       .trim()
       .optional(),
-    tags: z.array(z.string().trim()).optional(),
+    tags: z
+      .array(z.string().trim().min(1, 'Tag cannot be empty'))
+      .max(10, 'You can add up to 10 tags maximum')
+      .optional(),
   })
   .refine((data) => data.file || data.externalUrl, {
-    message: 'Either file upload or external URL is required',
+    message: 'Please provide either a file upload or an external URL',
     path: ['file'],
   });
 
@@ -54,11 +66,31 @@ export type ContentSubmissionInput = z.infer<typeof ContentSubmissionSchema>;
  * Allows partial updates of content fields
  */
 export const ContentUpdateSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required').optional(),
-  description: z.string().trim().optional(),
-  tags: z.array(z.string().trim()).optional(),
-  type: z.enum(['presentation', 'pdf', 'link']).optional(),
-  externalUrl: z.string().url('Please enter a valid URL').trim().optional(),
+  title: z
+    .string()
+    .trim()
+    .min(1, 'Title cannot be empty')
+    .max(200, 'Title must not exceed 200 characters')
+    .optional(),
+  description: z
+    .string()
+    .trim()
+    .max(1000, 'Description must not exceed 1000 characters')
+    .optional(),
+  tags: z
+    .array(z.string().trim().min(1, 'Tag cannot be empty'))
+    .max(10, 'You can add up to 10 tags maximum')
+    .optional(),
+  type: z
+    .enum(['presentation', 'pdf', 'link'], {
+      errorMap: () => ({ message: 'Content type must be presentation, pdf, or link' }),
+    })
+    .optional(),
+  externalUrl: z
+    .string()
+    .url('Please enter a valid URL (e.g., https://example.com)')
+    .trim()
+    .optional(),
 });
 
 /**
