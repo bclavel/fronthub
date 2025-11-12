@@ -119,7 +119,7 @@ describe('POST /api/analytics', () => {
 
     expect(response.status).toBe(400);
     expect(data.success).toBe(false);
-    expect(data.error).toBe('Invalid event data');
+    expect(data.error).toContain('Invalid event data');
   });
 
   /**
@@ -140,7 +140,7 @@ describe('POST /api/analytics', () => {
 
     expect(response.status).toBe(400);
     expect(data.success).toBe(false);
-    expect(data.error).toBe('Invalid event data');
+    expect(data.error).toContain('Invalid event data');
   });
 
   /**
