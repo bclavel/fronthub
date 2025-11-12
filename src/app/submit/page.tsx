@@ -136,7 +136,7 @@ export default function SubmitPage() {
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4
+        <form onSubmit={form.handleSubmit(onSubmit)} method="post" className="space-y-4
                                                                  sm:space-y-6">
           <FormField
             control={form.control}

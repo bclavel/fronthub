@@ -96,7 +96,7 @@ export default function SignUpPage() {
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4
+        <form onSubmit={form.handleSubmit(onSubmit)} method="post" className="space-y-4
                                                                  sm:space-y-5">
           <FormField
             control={form.control}
