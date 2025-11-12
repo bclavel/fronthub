@@ -5,7 +5,6 @@
  */
 
 import { Metadata } from 'next';
-import Link from 'next/link';
 import { FileText } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getLatestContent, getPopularContent } from '@/lib/utils/dashboard';
@@ -13,7 +12,7 @@ import { HeroSection } from '@/components/HeroSection';
 import ContentCard from '@/components/ContentCard';
 import EmptyState from '@/components/EmptyState';
 import { AuthPrompt } from '@/components/AuthPrompt';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 
 export const metadata: Metadata = {
   title: 'FrontHub - Discover and Share Amazing Content',
@@ -75,9 +74,9 @@ export default async function DashboardPage() {
 
                   <div className="flex justify-center pt-4
                                 sm:pt-6">
-                    <Button asChild variant="outline" size="lg">
-                      <Link href="/explore">Explore More</Link>
-                    </Button>
+                    <LinkButton href="/explore" variant="outline" size="lg">
+                      Explore More
+                    </LinkButton>
                   </div>
                 </>
               ) : (
@@ -110,9 +109,9 @@ export default async function DashboardPage() {
 
                   <div className="flex justify-center pt-4
                                 sm:pt-6">
-                    <Button asChild variant="outline" size="lg">
-                      <Link href="/explore">Explore More</Link>
-                    </Button>
+                    <LinkButton href="/explore" variant="outline" size="lg">
+                      Explore More
+                    </LinkButton>
                   </div>
                 </>
               ) : (

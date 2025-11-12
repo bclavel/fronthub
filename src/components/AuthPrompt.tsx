@@ -6,7 +6,6 @@
 
 'use client';
 
-import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -14,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 
 export function AuthPrompt() {
   return (
@@ -39,18 +38,14 @@ export function AuthPrompt() {
                                 sm:space-y-6">
           <div className="flex flex-col gap-3 items-center
                           sm:flex-row sm:justify-center sm:gap-4">
-            <Button asChild variant="secondary" size="lg" className="w-full
+            <LinkButton href="/auth/signin" variant="secondary" size="lg" className="w-full
                                                                       sm:w-auto">
-              <Link href="/auth/signin">
-                Sign In
-              </Link>
-            </Button>
-            <Button asChild size="lg" className="w-full
+              Sign In
+            </LinkButton>
+            <LinkButton href="/auth/signup" size="lg" className="w-full
                                                  sm:w-auto">
-              <Link href="/auth/signup">
-                Sign Up
-              </Link>
-            </Button>
+              Sign Up
+            </LinkButton>
           </div>
         </CardContent>
       </Card>

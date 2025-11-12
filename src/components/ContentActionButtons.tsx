@@ -7,9 +7,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Pencil, Trash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 import DeleteConfirmationModal from '@/components/DeleteConfirmationModal';
 
 interface ContentActionButtonsProps {
@@ -33,18 +33,16 @@ export default function ContentActionButtons({
   return (
     <div className="flex items-center gap-2">
       {/* Edit Button */}
-      <Button
-        asChild
+      <LinkButton
+        href={`/content/${contentId}/edit`}
         variant="outline"
         size="sm"
         className="gap-2"
         aria-label={`Edit ${contentTitle}`}
       >
-        <Link href={`/content/${contentId}/edit`}>
-          <Pencil className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Edit</span>
-        </Link>
-      </Button>
+        <Pencil className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Edit</span>
+      </LinkButton>
 
       {/* Delete Button */}
       <Button

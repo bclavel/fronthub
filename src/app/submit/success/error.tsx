@@ -8,8 +8,8 @@
 import { useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 import { AlertCircle } from 'lucide-react';
-import Link from 'next/link';
 
 export default function SubmitSuccessError({
   error,
@@ -50,13 +50,13 @@ export default function SubmitSuccessError({
               >
                 Try Again
               </Button>
-              <Button
-                asChild
+              <LinkButton
+                href="/profile"
                 variant="outline"
                 className="flex-1"
               >
-                <Link href="/profile">View My Content</Link>
-              </Button>
+                View My Content
+              </LinkButton>
             </div>
           </CardContent>
         </Card>

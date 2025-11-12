@@ -4,7 +4,6 @@
  * Shows helpful message with optional CTA button
  */
 
-import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -12,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 
 interface EmptyStateProps {
   title: string;
@@ -51,11 +50,9 @@ export default function EmptyState({
       </CardHeader>
       {actionLabel && actionHref && (
         <CardContent className="flex justify-center pb-6 sm:pb-8">
-          <Button asChild variant="default" size="default">
-            <Link href={actionHref}>
-              {actionLabel}
-            </Link>
-          </Button>
+          <LinkButton href={actionHref} variant="default" size="default">
+            {actionLabel}
+          </LinkButton>
         </CardContent>
       )}
     </Card>

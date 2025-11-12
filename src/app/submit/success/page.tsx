@@ -10,7 +10,7 @@ import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -47,28 +47,24 @@ function SuccessContent() {
           <div className="flex flex-col gap-3 w-full
                           sm:flex-row sm:justify-center sm:gap-4
                           lg:w-auto">
-            <Button
-              asChild
+            <LinkButton
+              href="/submit"
               variant="default"
               className="w-full
                          sm:w-auto"
             >
-              <Link href="/submit">
-                Submit New Content
-              </Link>
-            </Button>
+              Submit New Content
+            </LinkButton>
 
             {contentId && (
-              <Button
-                asChild
+              <LinkButton
+                href={`/content/${contentId}`}
                 variant="outline"
                 className="w-full
                            sm:w-auto"
               >
-                <Link href={`/content/${contentId}`}>
-                  View Detail Page
-                </Link>
-              </Button>
+                View Detail Page
+              </LinkButton>
             )}
           </div>
 

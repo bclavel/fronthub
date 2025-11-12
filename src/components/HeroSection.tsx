@@ -4,8 +4,7 @@
  * Server component - displays headline, description, and auth-based CTA
  */
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/link-button';
 
 interface HeroSectionProps {
   isAuthenticated: boolean;
@@ -36,11 +35,9 @@ export function HeroSection({ isAuthenticated }: HeroSectionProps) {
           {isAuthenticated && (
             <div className="pt-2
                             sm:pt-4">
-              <Button asChild size="lg">
-                <Link href="/submit">
-                  Submit Content
-                </Link>
-              </Button>
+              <LinkButton href="/submit" size="lg">
+                Submit Content
+              </LinkButton>
             </div>
           )}
         </div>

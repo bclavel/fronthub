@@ -6,6 +6,8 @@
  * Enhanced with thumbnail display for Feature #9
  */
 
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Eye, Heart, FileText, Presentation, Link as LinkIcon, Loader2, AlertCircle } from 'lucide-react';
@@ -164,13 +166,14 @@ export default function ContentCard({ content }: ContentCardProps) {
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <Link
-              href={`/profile/${author.id}`}
-              className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded truncate block sm:text-base"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {authorName}
-            </Link>
+            <div onClick={(e) => e.stopPropagation()}>
+              <Link
+                href={`/profile/${author.id}`}
+                className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded truncate block sm:text-base"
+              >
+                {authorName}
+              </Link>
+            </div>
             <p className="text-xs text-muted-foreground
                          sm:text-sm">
               {formatDate(content.submittedAt)}

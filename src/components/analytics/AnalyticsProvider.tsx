@@ -23,8 +23,15 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
   const pathname = usePathname();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastPathnameRef = useRef<string>('');
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
+    // Wait for client-side hydration to complete
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
     // Clear any pending timeout
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
