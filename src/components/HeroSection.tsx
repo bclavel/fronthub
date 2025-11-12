@@ -1,10 +1,9 @@
 /**
  * HeroSection Component
  * Hero presentation for the dashboard landing page
- * Server component - displays headline, description, image, and auth-based CTA
+ * Server component - displays headline, description, and auth-based CTA
  */
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
@@ -46,18 +45,19 @@ export function HeroSection({ isAuthenticated }: HeroSectionProps) {
           )}
         </div>
 
-        {/* Hero Image */}
-        <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800
+        {/* Hero Image Placeholder */}
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden
+                        bg-gradient-to-br from-primary/10 via-primary/5 to-background
+                        border border-border
                         sm:aspect-[4/3]
-                        lg:aspect-square">
-          <Image
-            src="/images/hero-placeholder.jpg"
-            alt="FrontHub - Discover and Share Content"
-            fill
-            priority
-            className="object-cover"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 40vw"
-          />
+                        lg:aspect-square
+                        flex items-center justify-center">
+          <div className="text-center space-y-2 p-8">
+            <div className="text-6xl">📚</div>
+            <p className="text-sm text-muted-foreground">
+              FrontHub Knowledge Platform
+            </p>
+          </div>
         </div>
       </div>
     </section>

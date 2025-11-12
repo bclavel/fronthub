@@ -33,17 +33,18 @@ export default function ContentActionButtons({
   return (
     <div className="flex items-center gap-2">
       {/* Edit Button */}
-      <Link href={`/content/${contentId}/edit`}>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-2"
-          aria-label={`Edit ${contentTitle}`}
-        >
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        className="gap-2"
+        aria-label={`Edit ${contentTitle}`}
+      >
+        <Link href={`/content/${contentId}/edit`}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Edit</span>
-        </Button>
-      </Link>
+        </Link>
+      </Button>
 
       {/* Delete Button */}
       <Button

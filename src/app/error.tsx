@@ -1,12 +1,14 @@
 /**
  * Global Error Boundary
  * Catches unhandled errors across entire app
- * Provides user-friendly error message with recovery action
+ * Provides user-friendly error message with recovery actions
+ * Shows technical details in development mode only
  */
 
 'use client';
 
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AlertCircle } from 'lucide-react';
@@ -18,6 +20,8 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+
   useEffect(() => {
     console.error('Application error:', error);
   }, [error]);
@@ -35,14 +39,30 @@ export default function Error({
           <p className="text-sm text-muted-foreground">
             {process.env.NODE_ENV === 'development'
               ? error.message
-              : 'An unexpected error occurred. Please try again.'}
+              : 'Something went wrong. Please try again.'}
           </p>
-          <Button
-            onClick={reset}
-            className="w-full"
-          >
-            Try again
-          </Button>
+          {process.env.NODE_ENV === 'development' && error.stack && (
+            <div className="rounded-md bg-muted p-3 max-h-40 overflow-y-auto">
+              <p className="text-xs font-mono text-destructive break-words whitespace-pre-wrap">
+                {error.stack}
+              </p>
+            </div>
+          )}
+          <div className="flex flex-col gap-2">
+            <Button
+              onClick={reset}
+              className="w-full"
+            >
+              Try Again
+            </Button>
+            <Button
+              onClick={() => router.push('/dashboard')}
+              variant="outline"
+              className="w-full"
+            >
+              Go to Dashboard
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

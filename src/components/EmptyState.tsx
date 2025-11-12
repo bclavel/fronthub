@@ -51,11 +51,11 @@ export default function EmptyState({
       </CardHeader>
       {actionLabel && actionHref && (
         <CardContent className="flex justify-center pb-6 sm:pb-8">
-          <Link href={actionHref}>
-            <Button variant="default" size="default">
+          <Button asChild variant="default" size="default">
+            <Link href={actionHref}>
               {actionLabel}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </CardContent>
       )}
     </Card>

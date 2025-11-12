@@ -8,19 +8,32 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { SessionProvider } from '@/components/providers/SessionProvider';
 import { Navbar } from '@/components/nav/Navbar';
+import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
+import { generateMetadata } from '@/lib/utils/meta-tags';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'FrontHub - Internal Knowledge Platform',
-  description: 'Centralized knowledge platform for Front-End developers to share and explore learning resources',
+  ...generateMetadata(),
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
 };
 
 /**
  * Root layout component
  * Provides SessionProvider for client-side session access
  * Includes Navbar for authenticated users
+ * Wraps with AnalyticsProvider for automatic page view tracking
  */
 export default function RootLayout({
   children,
@@ -31,10 +44,12 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <SessionProvider>
-          <Navbar />
-          <main className="min-h-screen">
-            {children}
-          </main>
+          <AnalyticsProvider>
+            <Navbar />
+            <main className="min-h-screen">
+              {children}
+            </main>
+          </AnalyticsProvider>
         </SessionProvider>
       </body>
     </html>
