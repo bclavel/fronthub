@@ -197,11 +197,11 @@ export async function GET(request: NextRequest) {
     const transformedContent = content.map((item: any) => {
       const transformed: any = {
         ...item,
-        _id: item._id.toString(),
+        _id: String(item._id),
         author: item.author
           ? {
               ...item.author,
-              _id: item.author._id.toString(),
+              _id: String(item.author._id),
             }
           : null,
       };

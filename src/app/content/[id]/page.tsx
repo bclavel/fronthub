@@ -28,9 +28,9 @@ import Content from '@/lib/models/Content';
 import Comment from '@/lib/models/Comment';
 
 interface ContentDetailProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 /**
@@ -52,14 +52,17 @@ async function getContent(id: string) {
     const commentCount = await Comment.countDocuments({ contentId: id });
 
     // Transform MongoDB document to plain object with string IDs
+    const author = content.author as any;
     return {
       ...content,
       id: content._id.toString(),
       _id: content._id.toString(),
       author: {
-        ...content.author,
-        id: content.author._id.toString(),
-        _id: content.author._id.toString(),
+        id: author._id.toString(),
+        _id: author._id.toString(),
+        firstName: author.firstName,
+        lastName: author.lastName,
+        email: author.email,
       },
       likedBy: content.likedBy?.map((userId: any) => userId.toString()) || [],
       commentCount,
@@ -107,8 +110,9 @@ async function getComments(contentId: string) {
  * Content Detail Server Component
  */
 async function ContentDetail({ params }: ContentDetailProps) {
+  const { id } = await params;
   const [content, user] = await Promise.all([
-    getContent(params.id),
+    getContent(id),
     getCurrentUser(),
   ]);
 
@@ -134,7 +138,7 @@ async function ContentDetail({ params }: ContentDetailProps) {
   }
 
   // Fetch comments for the content
-  const comments = await getComments(params.id);
+  const comments = await getComments(id);
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8
@@ -142,7 +146,7 @@ async function ContentDetail({ params }: ContentDetailProps) {
                     lg:px-8 lg:py-16">
       {/* View Tracking Component - Client-side tracking for authenticated users */}
       <ViewTracker
-        contentId={params.id}
+        contentId={id}
         userId={user?.id}
         initialViewCount={content.viewCount || 0}
       />
@@ -174,7 +178,7 @@ async function ContentDetail({ params }: ContentDetailProps) {
             <PDFViewer
               fileUrl={content.fileUrl}
               fileName={content.fileName || 'document'}
-              contentType={content.type}
+              contentType={content.type as 'pdf' | 'presentation'}
             />
           ) : (
             <EmptyState
@@ -204,7 +208,7 @@ async function ContentDetail({ params }: ContentDetailProps) {
                         sm:mt-8
                         lg:mt-10">
           <CommentSection
-            contentId={params.id}
+            contentId={id}
             initialComments={comments}
             currentUserId={user.id}
           />
@@ -212,12 +216,12 @@ async function ContentDetail({ params }: ContentDetailProps) {
       )}
 
       {/* Related Content Section - Below comment section */}
-      <RelatedContentSection contentId={params.id} />
+      <RelatedContentSection contentId={id} />
 
       {/* More From Author Section - Below related content */}
       <MoreFromAuthorSection
         authorId={content.author._id}
-        currentContentId={params.id}
+        currentContentId={id}
       />
     </div>
   );
@@ -226,7 +230,7 @@ async function ContentDetail({ params }: ContentDetailProps) {
 /**
  * Page Component with Suspense wrapper
  */
-export default function ContentPage({ params }: ContentDetailProps) {
+export default async function ContentPage(props: ContentDetailProps) {
   return (
     <Suspense
       fallback={
@@ -258,7 +262,7 @@ export default function ContentPage({ params }: ContentDetailProps) {
         </div>
       }
     >
-      <ContentDetail params={params} />
+      <ContentDetail params={props.params} />
     </Suspense>
   );
 }

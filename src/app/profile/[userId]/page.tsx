@@ -10,9 +10,9 @@ import ProfileHeader from '@/components/ProfileHeader';
 import ContentList from '@/components/ContentList';
 
 interface ProfilePageProps {
-  params: {
+  params: Promise<{
     userId: string;
-  };
+  }>;
 }
 
 /**
@@ -63,7 +63,8 @@ async function getUserContent(userId: string) {
   }
 }
 
-export default async function ProfilePage({ params }: ProfilePageProps) {
+export default async function ProfilePage(props: ProfilePageProps) {
+  const params = await props.params;
   const { userId } = params;
 
   // Get current session user

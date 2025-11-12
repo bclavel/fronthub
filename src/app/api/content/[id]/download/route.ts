@@ -35,10 +35,8 @@ function getMimeType(fileName: string): string {
  * POST handler for downloading files and incrementing download count
  * Atomically increments downloadCount by 1 and serves file with proper headers
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);

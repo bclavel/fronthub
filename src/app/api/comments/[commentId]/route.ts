@@ -15,10 +15,8 @@ import mongoose from 'mongoose';
  * DELETE handler for removing a comment
  * Validates ownership and cascades deletion to child comments
  */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { commentId: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ commentId: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);

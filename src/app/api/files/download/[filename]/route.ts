@@ -36,10 +36,8 @@ function getContentType(filename: string): string {
  * Validates user authentication and streams file to client
  * Returns 401 if unauthenticated, 404 if file not found
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { filename: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ filename: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -80,8 +78,8 @@ export async function GET(
     // Determine content type
     const contentType = getContentType(filename);
 
-    // Create response with file stream
-    return new NextResponse(fileBuffer, {
+    // Create response with file stream (convert Buffer to Uint8Array for Next.js 15)
+    return new NextResponse(new Uint8Array(fileBuffer), {
       status: 200,
       headers: {
         'Content-Type': contentType,

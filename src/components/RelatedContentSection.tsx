@@ -129,7 +129,7 @@ export default function RelatedContentSection({ contentId }: RelatedContentSecti
                       sm:gap-6
                       lg:grid-cols-3">
         {displayContent.map((content) => (
-          <ContentCard key={content._id.toString()} content={content} />
+          <ContentCard key={String(content._id)} content={content} />
         ))}
       </div>
     </section>

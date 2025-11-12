@@ -29,10 +29,8 @@ const UserContentQuerySchema = z.object({
  * GET handler for user's content
  * Returns paginated content array sorted by createdAt descending
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { userId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ userId: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -96,11 +94,11 @@ export async function GET(
     // Transform MongoDB documents to plain objects with string IDs
     const transformedContent = content.map((item: any) => ({
       ...item,
-      _id: item._id.toString(),
+      _id: String(item._id),
       author: item.author
         ? {
             ...item.author,
-            _id: item.author._id.toString(),
+            _id: String(item.author._id),
           }
         : null,
     }));

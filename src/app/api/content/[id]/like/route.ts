@@ -23,10 +23,8 @@ import {
  * Atomically adds user ID to likedBy array and increments likeCount
  * Uses $addToSet to prevent duplicate likes
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -71,10 +69,8 @@ export async function POST(
  * Atomically removes user ID from likedBy array and decrements likeCount
  * Uses $pull to remove specific user ID
  */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);

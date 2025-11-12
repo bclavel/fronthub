@@ -44,10 +44,8 @@ const QueryParamsSchema = z.object({
  * GET handler for author's content
  * Returns up to 6 items with context-aware sorting
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { authorId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ authorId: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -197,11 +195,11 @@ export async function GET(
     // Transform MongoDB documents to plain objects with string IDs
     const transformedContent = authorContent.map((item: any) => ({
       ...item,
-      _id: item._id.toString(),
+      _id: String(item._id),
       author: item.author
         ? {
             ...item.author,
-            _id: item.author._id.toString(),
+            _id: String(item.author._id),
           }
         : null,
     }));

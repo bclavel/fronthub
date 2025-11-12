@@ -15,10 +15,8 @@ import Content from '@/lib/models/Content';
  * GET handler for user profile
  * Returns user info (firstName, lastName, avatar, createdAt) and content count
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { userId: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ userId: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -50,7 +48,7 @@ export async function GET(
 
     // Transform user data for response
     const userData = {
-      _id: user._id.toString(),
+      _id: String(user._id),
       firstName: user.firstName,
       lastName: user.lastName,
       avatar: user.avatar,

@@ -31,7 +31,9 @@ const customJestConfig = {
       'webidl-conversions|' +
       'whatwg-url|' +
       'punycode|' +
-      'sparse-bitfield' +
+      'sparse-bitfield|' +
+      'react-pdf|' +
+      'pdfjs-dist' +
     ')/).*/',
   ],
   testPathIgnorePatterns: [

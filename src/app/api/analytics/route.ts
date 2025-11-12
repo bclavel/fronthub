@@ -44,12 +44,10 @@ export async function POST(request: NextRequest) {
     const validationResult = analyticsEventSchema.safeParse(body);
 
     if (!validationResult.success) {
+      const firstError = validationResult.error.errors[0];
       throw new ValidationError(
-        'Invalid event data',
-        validationResult.error.errors.map((err) => ({
-          field: err.path.join('.'),
-          message: err.message,
-        }))
+        `Invalid event data: ${firstError.message}`,
+        firstError.path.join('.')
       );
     }
 
@@ -79,7 +77,7 @@ export async function POST(request: NextRequest) {
         userId,
         contentId,
         metadata,
-        eventId: event._id.toString(),
+        eventId: String(event._id),
       });
     }
 
@@ -87,7 +85,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        eventId: event._id.toString(),
+        eventId: String(event._id),
       },
       { status: 201 }
     );
@@ -98,7 +96,7 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error: error.message,
-          details: error.details,
+          field: error.field,
         },
         { status: 400 }
       );

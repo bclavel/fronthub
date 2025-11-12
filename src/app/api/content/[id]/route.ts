@@ -24,10 +24,8 @@ import {
  * GET handler for fetching content by ID
  * Returns content metadata with populated author field
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -49,23 +47,26 @@ export async function GET(
       throw new NotFoundError('Content', params.id);
     }
 
+    // Type assertion for populated author
+    const author = content.author as any;
+
     // Return success response with content metadata
     return NextResponse.json(
       {
         success: true,
         data: {
-          id: content._id.toString(),
+          id: String(content._id),
           title: content.title,
           description: content.description,
           type: content.type,
           tags: content.tags,
           submittedAt: content.submittedAt,
           author: {
-            id: content.author._id.toString(),
-            firstName: content.author.firstName,
-            lastName: content.author.lastName,
-            email: content.author.email,
-            avatar: content.author.avatar,
+            id: String(author._id),
+            firstName: author.firstName,
+            lastName: author.lastName,
+            email: author.email,
+            avatar: author.avatar,
           },
           fileName: content.fileName,
           fileSize: content.fileSize,
@@ -88,10 +89,8 @@ export async function GET(
  * Validates ownership and supports partial updates
  * Handles file replacement when new file is uploaded
  */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -144,23 +143,26 @@ export async function PATCH(
     // Populate author for response
     await content.populate('author', 'firstName lastName email avatar');
 
+    // Type assertion for populated author
+    const author = content.author as any;
+
     // Return success response with updated content
     return NextResponse.json(
       {
         success: true,
         data: {
-          id: content._id.toString(),
+          id: String(content._id),
           title: content.title,
           description: content.description,
           type: content.type,
           tags: content.tags,
           submittedAt: content.submittedAt,
           author: {
-            id: content.author._id.toString(),
-            firstName: content.author.firstName,
-            lastName: content.author.lastName,
-            email: content.author.email,
-            avatar: content.author.avatar,
+            id: String(author._id),
+            firstName: author.firstName,
+            lastName: author.lastName,
+            email: author.email,
+            avatar: author.avatar,
           },
           fileName: content.fileName,
           fileSize: content.fileSize,
@@ -182,10 +184,8 @@ export async function PATCH(
  * DELETE handler for removing content
  * Validates ownership and deletes both database record and associated files
  */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);

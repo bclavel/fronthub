@@ -32,10 +32,8 @@ const ContentIdSchema = z.string().refine(
  * GET handler for related content recommendations
  * Returns up to 6 related items using three-tier ranking algorithm
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -179,11 +177,11 @@ export async function GET(
     // Transform MongoDB documents to plain objects with string IDs
     const transformedContent = finalContent.map((item: any) => ({
       ...item,
-      _id: item._id.toString(),
+      _id: String(item._id),
       author: item.author
         ? {
             ...item.author,
-            _id: item.author._id.toString(),
+            _id: String(item.author._id),
           }
         : null,
     }));

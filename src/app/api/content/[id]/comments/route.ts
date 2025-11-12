@@ -18,10 +18,8 @@ import { z } from 'zod';
  * GET handler for fetching all comments for a content item
  * Returns comments with populated author data, sorted by creation date
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -62,10 +60,10 @@ export async function GET(
 
     // Transform comments for response
     const transformedComments = comments.map((comment) => ({
-      id: comment._id.toString(),
+      id: String(comment._id),
       contentId: comment.contentId.toString(),
       author: {
-        id: comment.author._id.toString(),
+        id: String(comment.author._id),
         firstName: comment.author.firstName,
         lastName: comment.author.lastName,
         email: comment.author.email,
@@ -113,10 +111,8 @@ export async function GET(
  * POST handler for creating a new comment on content
  * Validates text length, checks threading depth, and creates comment
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);
@@ -226,10 +222,10 @@ export async function POST(
 
     // Transform comment for response
     const transformedComment = {
-      id: newComment._id.toString(),
+      id: String(newComment._id),
       contentId: newComment.contentId.toString(),
       author: {
-        id: newComment.author._id.toString(),
+        id: String(newComment.author._id),
         firstName: newComment.author.firstName,
         lastName: newComment.author.lastName,
         email: newComment.author.email,

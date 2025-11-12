@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 interface ExplorePageProps {
-  searchParams: {
+  searchParams: Promise<{
     search?: string;
     types?: string;
     tags?: string;
@@ -32,7 +32,7 @@ interface ExplorePageProps {
     dateTo?: string;
     sort?: string;
     page?: string;
-  };
+  }>;
 }
 
 /**
@@ -96,7 +96,8 @@ async function fetchInitialContent(queryString: string): Promise<ExploreContentR
   }
 }
 
-export default async function ExplorePage({ searchParams }: ExplorePageProps) {
+export default async function ExplorePage(props: ExplorePageProps) {
+  const searchParams = await props.searchParams;
   // Check authentication
   const user = await getCurrentUser();
 

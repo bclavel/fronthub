@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
     // Transform to AuthorOption format: { id, name }
     // Map MongoDB documents to API response format
     const transformedAuthors = authors.map((author: any) => ({
-      id: author._id.toString(),
+      id: String(author._id),
       name: `${author.firstName} ${author.lastName}`.trim(),
     }));
 

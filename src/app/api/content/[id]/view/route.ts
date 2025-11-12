@@ -17,10 +17,8 @@ import mongoose from 'mongoose';
  * Tracks one unique view per user per content item (lifetime)
  * Uses atomic operations to prevent race conditions
  */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Verify authentication
     const session = await getServerSession(authOptions);

@@ -178,7 +178,7 @@ export async function POST(request: NextRequest) {
     // Don't wait for completion - return success response immediately
     if (fileUrl && (contentType === 'presentation' || contentType === 'pdf')) {
       const baseUrl = request.nextUrl.origin;
-      const contentId = content._id.toString();
+      const contentId = String(content._id);
 
       // Call thumbnail generation endpoint asynchronously
       fetch(`${baseUrl}/api/files/generate-thumbnail`, {
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         data: {
-          id: content._id.toString(),
+          id: String(content._id),
           title: content.title,
           type: content.type,
           submittedAt: content.submittedAt,
