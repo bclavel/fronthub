@@ -7,6 +7,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { SessionProvider } from '@/components/providers/SessionProvider';
+import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Navbar } from '@/components/nav/Navbar';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { generateMetadata } from '@/lib/utils/meta-tags';
@@ -41,16 +42,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <SessionProvider>
-          <AnalyticsProvider>
-            <Navbar />
-            <main className="min-h-screen">
-              {children}
-            </main>
-          </AnalyticsProvider>
-        </SessionProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SessionProvider>
+            <AnalyticsProvider>
+              <Navbar />
+              <main className="min-h-screen">
+                {children}
+              </main>
+            </AnalyticsProvider>
+          </SessionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

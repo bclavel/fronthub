@@ -21,6 +21,8 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
+        pill: 'bg-ekino-black text-white hover:bg-ekino-black/90 rounded-pill text-lg h-12 px-6',
+        'secondary-pill': 'bg-ekino-yellow text-ekino-black hover:bg-ekino-yellow/80 rounded-pill text-lg h-12 px-6',
       },
       size: {
         default: 'h-10 px-4 py-2',

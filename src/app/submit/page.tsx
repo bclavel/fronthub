@@ -258,6 +258,7 @@ export default function SubmitPage() {
 
           <Button
             type="submit"
+            variant="secondary-pill"
             className="w-full"
             disabled={isLoading}
           >

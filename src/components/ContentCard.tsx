@@ -94,10 +94,10 @@ export default function ContentCard({ content }: ContentCardProps) {
   const thumbnailFailed = content.thumbnailStatus === 'failed';
 
   return (
-    <Card className="h-full flex flex-col hover:shadow-md transition-shadow duration-200">
+    <Card variant="ekino" className="h-full flex flex-col hover:shadow-deep transition-shadow duration-200">
       <Link
         href={`/content/${content._id}`}
-        className="block transition-all duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
+        className="block transition-all duration-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-lg"
       >
         <CardHeader className="space-y-3 sm:space-y-4">
           {/* Thumbnail Section */}
@@ -169,7 +169,7 @@ export default function ContentCard({ content }: ContentCardProps) {
             <div onClick={(e) => e.stopPropagation()}>
               <Link
                 href={`/profile/${author.id}`}
-                className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded truncate block sm:text-base"
+                className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded truncate block sm:text-base"
               >
                 {authorName}
               </Link>

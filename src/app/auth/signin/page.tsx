@@ -133,6 +133,7 @@ function SignInForm() {
 
           <Button
             type="submit"
+            variant="secondary-pill"
             className="w-full"
             disabled={isLoading}
           >
@@ -147,7 +148,7 @@ function SignInForm() {
           {"Don't have an account?"}{' '}
           <Link
             href="/auth/signup"
-            className="font-medium text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded">
+            className="font-medium text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded">
             Sign up
           </Link>
         </p>

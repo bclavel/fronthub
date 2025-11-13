@@ -11,6 +11,7 @@ import { signOut } from 'next-auth/react';
 import { LogOut, User } from 'lucide-react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { AvatarBadge } from '@/components/profile/AvatarBadge';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,17 +62,22 @@ export function Navbar() {
         <Link
           href="/"
           className="text-xl font-bold text-primary hover:opacity-80 transition-opacity
-                     focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded
+                     focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded
                      sm:text-2xl">
           FrontHub
         </Link>
 
-        {/* User Menu */}
-        <DropdownMenu>
+        {/* Right Side: Theme Toggle + User Menu */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Theme Toggle */}
+          <ThemeToggle />
+
+          {/* User Menu */}
+          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="flex items-center gap-2 focus:ring-2 focus:ring-primary
+              className="flex items-center gap-2 focus:ring-2 focus:ring-ring
                          hover:bg-gray-100 dark:hover:bg-gray-800
                          h-auto min-h-[44px] min-w-[44px] p-2
                          sm:gap-3 sm:px-3">
@@ -120,6 +126,7 @@ export function Navbar() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </div>
     </nav>
   );

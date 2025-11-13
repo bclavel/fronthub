@@ -22,8 +22,13 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 51 100% 50%;
     --radius: 0.5rem;
+
+    /* Ekino Design System Colors */
+    --ekino-yellow: 51 100% 50%;        /* #FFD900 - Primary accent */
+    --ekino-black: 0 0% 0%;             /* #000000 - Pure black */
+    --ekino-gray-light: 0 0% 96.5%;    /* #F6F6F6 - Card backgrounds */
   }
 
   .dark {

@@ -38,11 +38,11 @@ export function AuthPrompt() {
                                 sm:space-y-6">
           <div className="flex flex-col gap-3 items-center
                           sm:flex-row sm:justify-center sm:gap-4">
-            <LinkButton href="/auth/signin" variant="secondary" size="lg" className="w-full
+            <LinkButton href="/auth/signin" variant="outline" size="lg" className="w-full
                                                                       sm:w-auto">
               Sign In
             </LinkButton>
-            <LinkButton href="/auth/signup" size="lg" className="w-full
+            <LinkButton href="/auth/signup" variant="secondary-pill" size="lg" className="w-full
                                                  sm:w-auto">
               Sign Up
             </LinkButton>

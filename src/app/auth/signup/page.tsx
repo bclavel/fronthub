@@ -180,6 +180,7 @@ export default function SignUpPage() {
 
           <Button
             type="submit"
+            variant="secondary-pill"
             className="w-full"
             disabled={isLoading}
           >
@@ -194,7 +195,7 @@ export default function SignUpPage() {
           Already have an account?{' '}
           <Link
             href="/auth/signin"
-            className="font-medium text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded">
+            className="font-medium text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded">
             Sign in
           </Link>
         </p>

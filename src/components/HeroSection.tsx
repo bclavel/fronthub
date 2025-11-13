@@ -35,7 +35,7 @@ export function HeroSection({ isAuthenticated }: HeroSectionProps) {
           {isAuthenticated && (
             <div className="pt-2
                             sm:pt-4">
-              <LinkButton href="/submit" size="lg">
+              <LinkButton href="/submit" variant="secondary-pill">
                 Submit Content
               </LinkButton>
             </div>

@@ -46,7 +46,7 @@ export function AvatarBadge({
   return (
     <Avatar className={cn(sizeClasses[size], className)}>
       <AvatarFallback
-        className="bg-primary text-primary-foreground font-bold">
+        className="bg-ekino-yellow text-ekino-black font-bold">
         {initial.toUpperCase()}
       </AvatarFallback>
     </Avatar>

@@ -262,6 +262,7 @@ export default function EditForm({ content, contentId }: EditFormProps) {
             </Button>
             <Button
               type="submit"
+              variant="secondary-pill"
               className="flex-1"
               disabled={isLoading}
             >

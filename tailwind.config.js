@@ -50,11 +50,24 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        ekino: {
+          yellow: "hsl(var(--ekino-yellow))",
+          black: "hsl(var(--ekino-black))",
+          "gray-light": "hsl(var(--ekino-gray-light))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        pill: "9999px",
+        ekino: "9px",
+      },
+      boxShadow: {
+        natural: "6px 6px 9px rgba(0, 0, 0, 0.2)",
+        deep: "12px 12px 50px rgba(0, 0, 0, 0.4)",
+        sharp: "6px 6px 0px rgba(0, 0, 0, 0.2)",
+        crisp: "6px 6px 0px rgba(0, 0, 0, 1)",
       },
       keyframes: {
         "accordion-down": {
