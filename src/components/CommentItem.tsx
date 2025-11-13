@@ -14,7 +14,7 @@ export interface Comment {
   id: string;
   contentId: string;
   author: {
-    id: string;
+    _id: string;
     firstName: string;
     lastName: string;
     email: string;
@@ -54,7 +54,7 @@ export default function CommentItem({
     comment.author.firstName,
     comment.author.lastName
   );
-  const isOwner = comment.author.id === currentUserId;
+  const isOwner = comment.author._id === currentUserId;
 
   // Format dates for time element
   const createdAtDate =

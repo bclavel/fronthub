@@ -58,7 +58,6 @@ async function getContent(id: string) {
       id: content._id.toString(),
       _id: content._id.toString(),
       author: {
-        id: author._id.toString(),
         _id: author._id.toString(),
         firstName: author.firstName,
         lastName: author.lastName,

@@ -38,7 +38,7 @@ interface ContentMetadataSidebarProps {
     tags: string[];
     submittedAt: Date | string;
     author: {
-      id: string;
+      _id: string;
       firstName: string;
       lastName: string;
       email: string;
@@ -329,7 +329,7 @@ export default function ContentMetadataSidebar({
             </Avatar>
             <div className="flex-1 min-w-0">
               <Link
-                href={`/profile/${content.author.id}`}
+                href={`/profile/${content.author._id}`}
                 className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded
                            sm:text-base"
               >

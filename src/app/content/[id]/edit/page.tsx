@@ -81,7 +81,7 @@ export default function EditPage() {
         const contentData = result.data;
 
         // Verify ownership on client
-        if (contentData.author.id !== session?.user?.id) {
+        if (contentData.author._id !== session?.user?.id) {
           setError('You do not have permission to edit this content');
           return;
         }

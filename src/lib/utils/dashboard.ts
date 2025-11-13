@@ -19,7 +19,7 @@ export async function getLatestContent() {
     const content = await Content.find({ status: { $ne: 'archived' } })
       .sort({ submittedAt: -1 })
       .limit(6)
-      .populate('author', 'firstName lastName email')
+      .populate('author', '_id firstName lastName email')
       .lean();
 
     // Transform MongoDB documents to plain objects with string IDs

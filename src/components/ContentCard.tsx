@@ -168,7 +168,7 @@ export default function ContentCard({ content }: ContentCardProps) {
           <div className="flex-1 min-w-0">
             <div onClick={(e) => e.stopPropagation()}>
               <Link
-                href={`/profile/${author.id}`}
+                href={`/profile/${author._id}`}
                 className="text-sm font-medium text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded truncate block sm:text-base"
               >
                 {authorName}
