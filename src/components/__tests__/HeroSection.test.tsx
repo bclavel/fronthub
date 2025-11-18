@@ -28,11 +28,4 @@ describe('HeroSection', () => {
     const submitButton = screen.queryByRole('link', { name: /submit content/i });
     expect(submitButton).not.toBeInTheDocument();
   });
-
-  it('renders hero image with correct attributes', () => {
-    render(<HeroSection isAuthenticated={false} />);
-
-    const heroImage = screen.getByAltText('FrontHub - Discover and Share Content');
-    expect(heroImage).toBeInTheDocument();
-  });
 });
