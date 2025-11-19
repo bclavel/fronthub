@@ -5,7 +5,7 @@
  */
 
 import { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { NextRequest } from 'next/server';
 import { getCurrentUser } from '@/lib/auth/session';
 import { parseExploreFilters, buildExploreUrl } from '@/lib/utils/urlParams';
 import ExplorePageClient from '@/components/ExplorePageClient';
@@ -36,35 +36,20 @@ interface ExplorePageProps {
 }
 
 /**
- * Fetch initial content from API with filters
+ * Fetch initial content by calling the API route handler directly
+ * This avoids port mismatch issues during server-side rendering
  */
 async function fetchInitialContent(queryString: string): Promise<ExploreContentResponse> {
   try {
-    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
-    const url = `${baseUrl}/api/content/explore${queryString ? `?${queryString}` : ''}`;
+    // Import the API route handler directly to avoid HTTP call during SSR
+    const { GET } = await import('@/app/api/content/explore/route');
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store', // Always fetch fresh data
-    });
+    // Create a proper NextRequest object with the query parameters
+    const url = `http://localhost:3000/api/content/explore${queryString ? `?${queryString}` : ''}`;
+    const request = new NextRequest(url);
 
-    if (!response.ok) {
-      console.error('Failed to fetch initial content:', response.statusText);
-      return {
-        content: [],
-        pagination: {
-          page: 1,
-          limit: 12,
-          total: 0,
-          totalPages: 0,
-          hasMore: false,
-        },
-      };
-    }
-
+    // Call the route handler directly
+    const response = await GET(request);
     const result = await response.json();
 
     if (result.success && result.data) {
